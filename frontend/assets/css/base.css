@@ -1,0 +1,308 @@
+/* ==========================================================================
+   Cofinal · base.css
+   Tokens, reset y tipografía. Lo usan login.html, app.html y 404.html.
+   Contrato completo en docs/FRONTEND.md. No pongas colores sueltos en otras
+   hojas: usa siempre var(--token).
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/overpass-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/overpass-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/overpass-latin-800-normal.woff2') format('woff2');
+}
+
+/* ---- Tokens: tema claro (por defecto) ----------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Marca */
+  --paper: #fbfbf2;          /* fondo de la aplicación */
+  --sea: #bfe3ee;            /* azul mar claro: menú lateral, seleccionado */
+  --sea-soft: #e6f4f8;       /* fondo informativo */
+  --sea-ink: #1d5f74;        /* texto sobre --sea-soft */
+  --ink: #13242e;            /* texto principal y botón principal */
+  --ink-soft: #4a5d66;       /* texto secundario */
+  --line: #d9dccd;           /* divisores y bordes de tarjeta */
+  --line-strong: #7c8780;    /* bordes de campos (contraste 3:1) */
+  --card: #ffffff;
+  --card-alt: #f3f4ea;       /* fondo de bloques dentro de tarjetas */
+  --brown: #a8551b;          /* acento café: avisos */
+  --brown-ink: #7a3d12;
+  --brown-soft: #f8ecdf;
+  --magenta: #d6127e;        /* acento de marca: activo, foco, contadores */
+  --magenta-ink: #b0126c;
+  --magenta-soft: #fbe3f0;
+  --green: #d9f2e3;          /* burbuja de chat y éxito */
+  --green-ink: #1f6b45;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+
+  /* Uso */
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --primary: var(--ink);
+  --on-primary: var(--paper);
+  --focus: var(--magenta);
+  --overlay: rgba(19, 36, 46, 0.48);
+  --shadow-pop: 0 18px 48px -12px rgba(19, 36, 46, 0.35), 0 2px 6px rgba(19, 36, 46, 0.08);
+  --skeleton: #eceee3;
+  --skeleton-shine: #f7f8f0;
+
+  /* Tipografía (escala 1,2 aprox.) */
+  --font: 'Overpass', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 0.78rem;   /* 12,5 px: metadatos */
+  --fs-sm: 0.875rem;  /* 14 px: ayudas, tablas densas */
+  --fs-md: 1rem;      /* 16 px: texto y campos (evita el zoom de iOS) */
+  --fs-lg: 1.125rem;  /* 18 px: títulos de tarjeta */
+  --fs-xl: 1.375rem;  /* 22 px: título de página en celular */
+  --fs-2xl: 1.75rem;  /* 28 px: título de página en escritorio */
+  --fs-3xl: 2.5rem;   /* 40 px: cifras grandes */
+  --lh: 1.5;
+  --lh-tight: 1.15;
+
+  /* Espacios (base 4 px) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+
+  /* Radios por jerarquía */
+  --r-sm: 6px;     /* chips pequeños, marcas */
+  --r-md: 10px;    /* botones y campos */
+  --r-lg: 14px;    /* tarjetas */
+  --r-xl: 20px;    /* diálogos y hojas */
+  --r-pill: 999px; /* insignias */
+
+  --tap: 44px;     /* objetivo táctil mínimo */
+  --sidebar-w: 248px;
+  --bottombar-h: 64px;
+  --content-max: 1180px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---- Tema oscuro: solo si la persona lo elige o pide «según el equipo» --- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0f1d25;
+  --sea: #1f4350;
+  --sea-soft: #173440;
+  --sea-ink: #9fd3e3;
+  --ink: #eef2ea;
+  --ink-soft: #a9b8bd;
+  --line: #2a3d46;
+  --line-strong: #6a7f88;
+  --card: #16272f;
+  --card-alt: #1b2f38;
+  --brown: #e0a06e;
+  --brown-ink: #e9b88f;
+  --brown-soft: #33261b;
+  --magenta: #f07ab5;
+  --magenta-ink: #f59ac7;
+  --magenta-soft: #3a1a2b;
+  --green: #173528;
+  --green-ink: #8fd8ae;
+  --danger: #ff8a80;
+  --danger-soft: #3b1c1a;
+  --on-primary: #0f1d25;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
+  --skeleton: #1d313a;
+  --skeleton-shine: #243a44;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    color-scheme: dark;
+    --paper: #0f1d25;
+    --sea: #1f4350;
+    --sea-soft: #173440;
+    --sea-ink: #9fd3e3;
+    --ink: #eef2ea;
+    --ink-soft: #a9b8bd;
+    --line: #2a3d46;
+    --line-strong: #6a7f88;
+    --card: #16272f;
+    --card-alt: #1b2f38;
+    --brown: #e0a06e;
+    --brown-ink: #e9b88f;
+    --brown-soft: #33261b;
+    --magenta: #f07ab5;
+    --magenta-ink: #f59ac7;
+    --magenta-soft: #3a1a2b;
+    --green: #173528;
+    --green-ink: #8fd8ae;
+    --danger: #ff8a80;
+    --danger-soft: #3b1c1a;
+    --on-primary: #0f1d25;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
+    --skeleton: #1d313a;
+    --skeleton-shine: #243a44;
+  }
+}
+
+/* ---- Reset ---------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: var(--lh);
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+:where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+:where(ul[role='list'], ol[role='list']) {
+  list-style: none;
+  padding: 0;
+}
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+svg {
+  flex-shrink: 0;
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+table {
+  border-collapse: collapse;
+}
+
+/* ---- Tipografía ------------------------------------------------------------ */
+h1, h2, h3, h4 {
+  line-height: var(--lh-tight);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  overflow-wrap: normal;
+}
+h1 { font-size: var(--fs-xl); }
+h2 { font-size: var(--fs-lg); }
+h3 { font-size: var(--fs-md); }
+p { max-width: 68ch; }
+strong, b { font-weight: 800; }
+small { font-size: var(--fs-sm); }
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+code, kbd {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.num, .tabular {
+  font-variant-numeric: tabular-nums;
+}
+.text-soft { color: var(--text-soft); }
+.text-sm { font-size: var(--fs-sm); }
+.text-xs { font-size: var(--fs-xs); }
+.text-strong { font-weight: 800; }
+.text-danger { color: var(--danger); }
+.text-ok { color: var(--green-ink); }
+.text-center { text-align: center; }
+
+/* ---- Foco visible, siempre ------------------------------------------------- */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--sea);
+  color: var(--ink);
+}
+
+/* Solo para lectores de pantalla */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s3);
+  top: -100px;
+  z-index: 1000;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: var(--s3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-CO" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrar · Cofinal</title>
+  <meta name="description" content="Acceso al panel de WhatsApp de Cofinal.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#bfe3ee">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/overpass-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/login.css">
+  <script src="/assets/js/ui.js"></script>
+  <!-- Demostración sin backend: servidor simulado en el navegador (va antes de api.js). Ver README.md. -->
+  <script src="/assets/js/mock/lib.js" defer></script>
+  <script src="/assets/js/mock/data.js" defer></script>
+  <script src="/assets/js/mock/router.js" defer></script>
+  <script src="/assets/js/api.js" defer></script>
+  <script src="/assets/js/login.js" defer></script>
+</head>
+<body>
+  <main class="login-page" id="main">
+    <div class="login-brand">
+      <img class="brand__mark" src="/assets/img/logo.svg" alt="" width="44" height="44">
+      <div>
+        <div class="login-brand__name">Cofinal</div>
+        <div class="login-brand__sub">Plataforma WhatsApp</div>
+      </div>
+    </div>
+
+    <section class="login-card" aria-labelledby="step-title">
+      <ol class="steps" id="steps" aria-label="Pasos para entrar">
+        <li class="steps__item"><span class="steps__bar"></span><span class="steps__name">Contraseña</span></li>
+        <li class="steps__item"><span class="steps__bar"></span><span class="steps__name">Código</span></li>
+        <li class="steps__item"><span class="steps__bar"></span><span class="steps__name">Equipo</span></li>
+      </ol>
+      <div id="step" class="login-step" tabindex="-1">
+        <h1 id="step-title">Cargando…</h1>
+        <noscript><p class="lead">Para entrar necesitas activar JavaScript en el navegador.</p></noscript>
+      </div>
+    </section>
+
+    <p class="login-foot">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      <span>Acceso solo para el equipo de Cofinal. Cada ingreso queda registrado con la fecha y el equipo.</span>
+    </p>
+  </main>
+</body>
+</html>

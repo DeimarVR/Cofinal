@@ -1,0 +1,21 @@
+{
+  "name": "Cofinal · WhatsApp",
+  "short_name": "Cofinal",
+  "description": "Panel interno de Cofinal para atender leads, campañas y chats de WhatsApp.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "id": "/app",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbfbf2",
+  "theme_color": "#fbfbf2",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es-CO" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cofinal</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbfbf2">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/overpass-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/overpass-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/contactos.css">
+  <link rel="stylesheet" href="/assets/css/chats.css">
+  <link rel="stylesheet" href="/assets/css/campanas.css">
+  <link rel="stylesheet" href="/assets/css/historial.css">
+  <link rel="stylesheet" href="/assets/css/simulador.css">
+  <!-- ui.js va en el head (sin defer) para aplicar el tema antes de pintar. -->
+  <script src="/assets/js/ui.js"></script>
+  <!-- Demostración sin backend: servidor simulado en el navegador (va antes de api.js). Ver README.md. -->
+  <script src="/assets/js/mock/lib.js" defer></script>
+  <script src="/assets/js/mock/data.js" defer></script>
+  <script src="/assets/js/mock/router.js" defer></script>
+  <script src="/assets/js/api.js" defer></script>
+  <script src="/assets/js/app.js" defer></script>
+  <!-- Vistas: cada una llama a cofinal.register(id, {...}). Si una falta, el panel muestra «en construcción». -->
+  <script src="/assets/js/views/inicio.js" defer></script>
+  <script src="/assets/js/views/contactos.js" defer></script>
+  <script src="/assets/js/views/chats.js" defer></script>
+  <script src="/assets/js/views/campanas.js" defer></script>
+  <script src="/assets/js/views/historial.js" defer></script>
+  <script src="/assets/js/views/usuarios.js" defer></script>
+  <script src="/assets/js/views/configuracion.js" defer></script>
+  <script src="/assets/js/views/registro.js" defer></script>
+  <script src="/assets/js/views/simulador.js" defer></script>
+  <script src="/assets/js/views/perfil.js" defer></script>
+</head>
+<body class="app">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <div class="boot" id="boot" role="status" aria-live="polite">
+    <div>
+      <img class="boot__mark" src="/assets/img/logo.svg" alt="" width="64" height="64">
+      <p class="boot__msg" id="boot-msg">Abriendo Cofinal…</p>
+      <noscript><p class="boot__msg">Para usar el panel necesitas activar JavaScript en el navegador.</p></noscript>
+    </div>
+  </div>
+
+  <div class="shell" id="shell" hidden>
+    <aside class="sidebar" aria-label="Menú principal">
+      <a class="brand" href="#/inicio" id="brand-link">
+        <img class="brand__mark" src="/assets/img/logo.svg" alt="" width="40" height="40">
+        <span><span class="brand__name">Cofinal</span><span class="brand__sub">Plataforma WhatsApp</span></span>
+      </a>
+      <nav aria-label="Secciones">
+        <ul class="nav" id="nav-side" role="list"></ul>
+      </nav>
+      <div class="sidebar__foot" id="sidebar-foot"></div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar" id="topbar">
+        <div class="sim-tape" id="sim-tape" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6"/><path d="M10 3.5V9l-5.6 9.4A1.7 1.7 0 0 0 5.9 21h12.2a1.7 1.7 0 0 0 1.5-2.6L14 9V3.5"/><path d="M7.3 15h9.4"/></svg>
+          <span>Modo simulado: no se envía nada a WhatsApp</span>
+        </div>
+        <div class="topbar__row">
+          <a class="btn btn--ghost btn--icon topbar__back" id="page-back" href="#/inicio" hidden aria-label="Volver">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12h-15"/><path d="M10.5 6l-6 6 6 6"/></svg>
+          </a>
+          <img class="topbar__mark" id="topbar-mark" src="/assets/img/logo.svg" alt="" width="32" height="32">
+          <h1 class="topbar__title" id="page-title" tabindex="-1">Cofinal</h1>
+          <div class="topbar__actions" id="page-actions"></div>
+        </div>
+      </header>
+
+      <main class="main" id="main" tabindex="-1">
+        <div class="view" id="view"></div>
+      </main>
+    </div>
+
+    <nav class="bottombar" id="bottombar" aria-label="Menú principal">
+      <ul class="bottombar__list" id="nav-bottom" role="list"></ul>
+    </nav>
+  </div>
+
+  <div id="gate" hidden></div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "cofinal-whatsapp-panel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Panel de la plataforma de WhatsApp de Cofinal (demostración con datos de ejemplo, sin backend).",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node scripts/build-vercel.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}
