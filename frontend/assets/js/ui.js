@@ -258,16 +258,12 @@
     return svg;
   }
 
-  /** Marca de Cofinal en SVG (la misma de assets/img/logo.svg). */
+  /** Ícono de Cofinal (el círculo naranja con la flecha), el mismo de assets/img/icono-cofinal.png. */
   function logoMark(opts) {
     var o = opts || {};
-    var svg = svgEl('svg', { viewBox: '0 0 48 48', class: 'brand__mark' + (o.className ? ' ' + o.className : ''), focusable: 'false' });
-    if (o.label) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.label); } else svg.setAttribute('aria-hidden', 'true');
-    svg.appendChild(svgEl('path', { d: 'M15 5h18a11 11 0 0 1 11 11v10a11 11 0 0 1-11 11H21.5L12 44.5V36.4A11 11 0 0 1 4 26V16A11 11 0 0 1 15 5Z', fill: '#13242e' }));
-    svg.appendChild(svgEl('rect', { x: '13', y: '23', width: '5.5', height: '7', rx: '1.5', fill: '#bfe3ee' }));
-    svg.appendChild(svgEl('rect', { x: '21.25', y: '18.5', width: '5.5', height: '11.5', rx: '1.5', fill: '#bfe3ee' }));
-    svg.appendChild(svgEl('rect', { x: '29.5', y: '13', width: '5.5', height: '17', rx: '1.5', fill: '#d6127e' }));
-    return svg;
+    var img = h('img', { class: 'brand__mark' + (o.className ? ' ' + o.className : ''), src: '/assets/img/icono-cofinal.png', alt: o.label || '', width: 40, height: 40 });
+    if (!o.label) img.setAttribute('aria-hidden', 'true');
+    return img;
   }
 
   /* ---------------------------------------------------------------------

@@ -190,7 +190,7 @@
 
   /** Marco de teléfono con la barra del chat (vista previa, simulador). */
   function phoneFrame(o) {
-    var avatar = o.avatar || h('span', { class: 'wa-phone__avatar' }, ui.logoMark());
+    var avatar = o.avatar || h('span', { class: 'wa-phone__avatar wa-phone__avatar--marca' }, ui.logoMark());
     return h('section', { class: ['wa-phone', o.className], aria: { label: o.label || o.title } },
       h('header', { class: 'wa-phone__bar' },
         avatar,

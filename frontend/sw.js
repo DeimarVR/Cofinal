@@ -8,7 +8,7 @@
  */
 'use strict';
 
-var VERSION = 'cofinal-v4';
+var VERSION = 'cofinal-v5';
 var SHELL = [
   '/app',
   '/login',
@@ -42,7 +42,9 @@ var SHELL = [
   '/assets/fonts/overpass-latin-400-normal.woff2',
   '/assets/fonts/overpass-latin-600-normal.woff2',
   '/assets/fonts/overpass-latin-800-normal.woff2',
-  '/assets/img/logo.svg',
+  '/assets/img/logo-cofinal.png',
+  '/assets/img/icono-cofinal.png',
+  '/assets/img/favicon.png',
   '/assets/img/icon-192.png',
   '/assets/img/demo/flyer-navidad-2026.png',
 ];

@@ -506,7 +506,7 @@
     document.title = 'Cambia tu contraseña · Cofinal';
     var formHost = h('div');
     gate.appendChild(h('main', { class: 'gate', id: 'main', tabindex: '-1' },
-      h('div', { class: 'brand' }, ui.logoMark(), h('span', null, h('span', { class: 'brand__name', text: 'Cofinal' }), h('span', { class: 'brand__sub', text: 'Plataforma WhatsApp' }))),
+      h('div', { class: 'brand' }, h('img', { class: 'brand__logo', src: '/assets/img/logo-cofinal.png', alt: 'Cofinal', width: 180, height: 43 }), h('span', { class: 'brand__sub', text: 'Plataforma WhatsApp' })),
       h('section', { class: 'card gate__card stack', aria: { labelledby: 'gate-title' } },
         h('div', { class: 'stack stack--sm' },
           h('h1', { id: 'gate-title', text: 'Cambia tu contraseña' }),

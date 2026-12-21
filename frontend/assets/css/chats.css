@@ -224,7 +224,8 @@ button.wa-quick__btn:hover { background: color-mix(in srgb, var(--sea) 25%, var(
   background: var(--sea);
   flex: 0 0 auto;
 }
-.wa-phone__avatar svg.brand__mark, :root .wa-phone__avatar svg.brand__mark {
+.wa-phone__avatar--marca { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.wa-phone__avatar .brand__mark {
   width: 26px;
   height: 26px;
   padding: 0;

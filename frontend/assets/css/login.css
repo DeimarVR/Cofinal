@@ -21,12 +21,13 @@
 
 .login-brand {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--s3);
+  gap: var(--s1);
   margin-bottom: var(--s5);
   color: var(--ink);
 }
-.login-brand .brand__mark { width: 44px; height: 44px; }
+.login-brand .brand__logo { display: block; width: 230px; max-width: 70vw; height: auto; }
 .login-brand__name { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; padding-top: 4px; }
 .login-brand__sub { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); }
 

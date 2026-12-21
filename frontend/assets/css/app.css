@@ -6,25 +6,7 @@
 
 body.app { background: var(--bg); }
 
-/* La marca es tinta sobre claro: en tema oscuro lleva su propio fondo claro. */
-:root[data-theme='dark'] img.brand__mark,
-:root[data-theme='dark'] img.topbar__mark,
-:root[data-theme='dark'] img.boot__mark,
-:root[data-theme='dark'] svg.brand__mark {
-  background: #bfe3ee;
-  border-radius: 10px;
-  padding: 3px;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='auto'] img.brand__mark,
-  :root[data-theme='auto'] img.topbar__mark,
-  :root[data-theme='auto'] img.boot__mark,
-  :root[data-theme='auto'] svg.brand__mark {
-    background: #bfe3ee;
-    border-radius: 10px;
-    padding: 3px;
-  }
-}
+/* La marca de Cofinal (naranja y rojo) se lee bien sobre claro y sobre oscuro. */
 
 /* ---- Carga inicial ---------------------------------------------------------- */
 .boot {
@@ -82,13 +64,15 @@ body.app { background: var(--bg); }
 }
 .brand {
   display: flex;
-  align-items: center;
-  gap: var(--s3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
   text-decoration: none;
   color: inherit;
   padding: var(--s1) var(--s3) var(--s5);
 }
 .brand__mark { width: 40px; height: 40px; }
+.brand__logo { display: block; width: 180px; max-width: 100%; height: auto; }
 .brand__name { display: block; font-weight: 800; font-size: 1.3rem; line-height: 1; letter-spacing: -0.02em; padding-top: 4px; }
 .brand__sub { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-soft); margin-top: 2px; }
 :root[data-theme='dark'] .sidebar .brand__sub { color: var(--ink-soft); }
