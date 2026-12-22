@@ -8,7 +8,7 @@
  */
 'use strict';
 
-var VERSION = 'cofinal-v5';
+var VERSION = 'cofinal-v6';
 var SHELL = [
   '/app',
   '/login',
@@ -17,9 +17,6 @@ var SHELL = [
   '/assets/css/components.css',
   '/assets/css/app.css',
   '/assets/css/login.css',
-  '/assets/js/mock/lib.js',
-  '/assets/js/mock/data.js',
-  '/assets/js/mock/router.js',
   '/assets/js/api.js',
   '/assets/js/ui.js',
   '/assets/js/app.js',
@@ -46,7 +43,6 @@ var SHELL = [
   '/assets/img/icono-cofinal.png',
   '/assets/img/favicon.png',
   '/assets/img/icon-192.png',
-  '/assets/img/demo/flyer-navidad-2026.png',
 ];
 
 self.addEventListener('install', function (event) {

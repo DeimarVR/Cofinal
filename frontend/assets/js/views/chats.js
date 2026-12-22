@@ -108,6 +108,34 @@
     return null;
   }
 
+  var FILE_KIND = { image: 'Foto', video: 'Video', audio: 'Audio', document: 'Documento', sticker: 'Sticker' };
+
+  function fileSize(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+  }
+
+  /** Archivo del cliente: foto en línea, enlace de descarga o aviso de su estado. */
+  function clientFile(f) {
+    var kind = FILE_KIND[f.kind] || 'Archivo';
+    if (f.url && f.inline) {
+      return h('a', { class: 'wa-media-link', href: f.url, target: '_blank', rel: 'noopener', aria: { label: 'Abrir la foto en tamaño completo' } },
+        h('img', { class: 'wa-media', src: f.url, alt: kind + ' que mandó el cliente', loading: 'lazy' }));
+    }
+    if (f.url) {
+      return h('a', { class: 'wa-file', href: f.url, download: f.name || '' },
+        ui.icon('download', { size: 18 }),
+        h('span', { class: 'wa-file__text' },
+          h('span', { class: 'wa-file__name', text: f.name || kind }),
+          h('span', { class: 'wa-file__meta', text: [kind, fileSize(f.size)].filter(Boolean).join(' · ') })));
+    }
+    var note = f.status === 'pendiente' ? kind + ': guardando el archivo…'
+      : f.status === 'muy_grande' ? kind + ': pesa más de lo permitido y no se guardó'
+        : kind + ': no se pudo guardar el archivo';
+    return h('p', { class: 'wa-file wa-file--note' }, ui.icon(f.status === 'pendiente' ? 'clock' : 'alert', { size: 16 }), h('span', { text: note }));
+  }
+
   /**
    * bubble(mensaje, opciones) → <li class="wa-msg">
    *   side(m) → 'right' | 'left'          (por defecto: saliente a la derecha)
@@ -132,7 +160,12 @@
         : h('img', { class: 'wa-media', src: mediaSpec.src, alt: mediaSpec.alt || 'Imagen del mensaje', loading: 'lazy' });
     }
 
-    var body = m.body === null || m.body === undefined || m.body === ''
+    // Foto, documento, audio o video que mandó el cliente (guardado en el bucket).
+    var file = !media && m.media ? clientFile(m.media) : null;
+    // «[Imagen]», «[Documento]»… sobran cuando ya se ve el archivo.
+    var labelOnly = file && /^\[[^\]]+\]$/.test(String(m.body || ''));
+
+    var body = labelOnly ? null : m.body === null || m.body === undefined || m.body === ''
       ? h('p', { class: 'wa-text wa-text--void', text: m.kind === 'template' ? 'Plantilla sin texto' : 'Mensaje sin texto' })
       : h('p', { class: 'wa-text', text: String(m.body) });
 
@@ -181,6 +214,7 @@
     h('div', { class: 'wa-bubble' },
       tag ? h('span', { class: 'wa-tag wa-tag--' + tag.tone, text: tag.text }) : null,
       media,
+      file,
       body,
       options,
       meta),
@@ -989,7 +1023,11 @@
     var vv = window.visualViewport;
     var vh = vv ? vv.height : window.innerHeight;
     var top = st.root.getBoundingClientRect().top + (desktop ? window.scrollY : 0);
-    var gap = desktop ? 24 : 0;
+    // En escritorio deja el mismo espacio que el relleno inferior de la página, para
+    // que los dos paneles quepan justos y la página no se desplace.
+    var mainEl = st.root.closest('.main');
+    var pad = mainEl ? parseFloat(getComputedStyle(mainEl).paddingBottom) || 0 : 0;
+    var gap = desktop ? Math.max(24, Math.ceil(pad)) : 0;
     var height = Math.max(desktop ? 440 : 320, Math.floor(vh - top - gap));
     st.root.style.setProperty('--chats-h', height + 'px');
   }

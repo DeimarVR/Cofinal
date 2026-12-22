@@ -51,33 +51,6 @@
 .login-step form { display: flex; flex-direction: column; gap: var(--s4); }
 .login-alt { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--fs-sm); }
 .login-alt .btn { min-height: var(--tap); }
-/* Aviso de cuentas de la demostración (lo agrega assets/js/mock/router.js). */
-.login-demo { margin-top: var(--s5); }
-.login-demo[hidden] { display: none; }
-.login-demo__body { display: flex; flex-direction: column; gap: var(--s1); flex: 1; min-width: 0; }
-.login-demo__title { font-weight: 800; color: var(--text); }
-.login-demo__accounts { display: grid; gap: var(--s2); margin-top: var(--s2); }
-.login-demo__account {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2px;
-  width: 100%;
-  min-height: var(--tap);
-  padding: var(--s2) var(--s3);
-  text-align: left;
-  font: inherit;
-  color: var(--text-soft);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  cursor: pointer;
-}
-.login-demo__account:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--ink) 4%, var(--card)); }
-.login-demo__account:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 2px; }
-.login-demo__name { font-weight: 700; color: var(--text); }
-.login-demo__email, .login-demo__role { font-size: var(--fs-xs); }
-.login-demo__code { justify-self: start; }
-
 /* Pasos de seguridad */
 .steps {
   list-style: none;

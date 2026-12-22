@@ -280,6 +280,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   border: 0;
 }
 
+/* Un .sr-only (y cualquier elemento absoluto) se ubica respecto al contenedor
+   posicionado más cercano. Las zonas con scroll propio deben ser ese
+   contenedor: si no, sus textos ocultos quedan por fuera, estiran la página y
+   desarman el diseño (pasaba en Chats › Todos, con muchas filas). */
+.chats,
+.chat-list,
+.chats__list-scroll,
+.thread-scroll,
+.wa-phone__screen,
+.sim-screen,
+.dialog__body,
+.tabs { position: relative; }
+
 .skip-link {
   position: absolute;
   left: var(--s3);

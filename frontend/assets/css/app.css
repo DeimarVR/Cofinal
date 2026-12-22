@@ -402,6 +402,3 @@ body.app { background: var(--bg); }
 .profile-head { display: flex; align-items: center; gap: var(--s4); }
 .profile-head .avatar { width: 56px; height: 56px; font-size: 1.2rem; }
 .profile-head__name { font-size: var(--fs-lg); font-weight: 800; }
-/* Restablecer los datos de la demostración: discreto, al final de la columna. */
-.profile__demo { display: flex; justify-content: flex-end; }
-.profile__demo .btn { color: var(--text-soft); }

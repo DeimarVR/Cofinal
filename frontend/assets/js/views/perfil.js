@@ -145,27 +145,6 @@
       h('div', { class: 'card__foot' },
         ui.button('Cerrar sesión', { variant: 'secondary', icon: 'logout', onClick: function () { cofinal.confirmLogout(); } })));
 
-    // Solo en la demostración sin backend (assets/js/mock/): vuelve a los datos de ejemplo.
-    var demoReset = window.cofinalMock && typeof window.cofinalMock.reset === 'function'
-      ? h('p', { class: 'profile__demo' }, ui.button('Restablecer datos de ejemplo', {
-        variant: 'ghost',
-        size: 'sm',
-        icon: 'refresh',
-        onClick: async function () {
-          var ok = await ui.confirm({
-            title: '¿Restablecer los datos de ejemplo?',
-            message: 'Se borran los cambios hechos en este navegador (contactos, campañas, mensajes y ajustes) y vuelven los datos iniciales. Tendrás que entrar de nuevo.',
-            confirmText: 'Restablecer datos',
-            icon: 'refresh',
-          });
-          if (!ok) return;
-          window.cofinalMock.reset();
-          try { window.localStorage.removeItem('cofinal.lastActive'); } catch (_) { /* nada */ }
-          window.location.replace('/login');
-        },
-      }))
-      : null;
-
     var theme = ui.segmented({
       label: 'Tema de colores',
       name: 'tema',
@@ -185,7 +164,7 @@
         h('p', { class: 'card__sub', text: 'Úsala solo en Cofinal y no la compartas con nadie.' }))),
       passwordForm({ forced: false }));
 
-    container.appendChild(h('div', { class: 'profile' }, head, pwd, h('div', { class: 'stack' }, sessionCard, looks, demoReset)));
+    container.appendChild(h('div', { class: 'profile' }, head, pwd, h('div', { class: 'stack' }, sessionCard, looks)));
   }
 
   if (window.cofinal) {

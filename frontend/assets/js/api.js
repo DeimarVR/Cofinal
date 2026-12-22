@@ -23,17 +23,8 @@
 (function () {
   'use strict';
 
-  /*
-   * Transporte. En esta demostración no hay backend: las peticiones las
-   * responde el servidor simulado del navegador (assets/js/mock/router.js),
-   * que imita fetch() y devuelve un Response con las mismas formas y errores
-   * del servidor real. Para usar el backend real cambia esta línea por
-   *   var transport = window.fetch.bind(window);
-   * y quita los <script> de assets/js/mock/ en login.html y app.html (README.md).
-   */
-  var transport = window.cofinalMock && typeof window.cofinalMock.fetch === 'function'
-    ? window.cofinalMock.fetch
-    : window.fetch.bind(window);
+  // El panel y la API están en el mismo sitio: Vercel reenvía /api al backend de Railway.
+  var transport = window.fetch.bind(window);
 
   var SESSION_CODES = ['NO_SESSION', 'SESSION_EXPIRED', 'SESSION_IDLE', 'SESSION_REVOKED', 'DEVICE_REVOKED'];
   var NOT_SESSION_401 = ['BAD_CODE', 'BAD_CREDENTIALS'];

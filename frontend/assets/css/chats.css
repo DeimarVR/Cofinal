@@ -106,6 +106,25 @@
   object-fit: cover;
   background: var(--card-alt);
 }
+.wa-media-link { display: block; }
+.wa-file {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 6px;
+  padding: var(--s2) var(--s3);
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--card-alt);
+  color: var(--text);
+  text-decoration: none;
+  min-height: var(--tap);
+}
+a.wa-file:hover { border-color: var(--line-strong); }
+.wa-file__text { display: flex; flex-direction: column; min-width: 0; }
+.wa-file__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-file__meta { font-size: var(--fs-xs); color: var(--text-soft); }
+.wa-file--note { color: var(--text-soft); font-size: var(--fs-sm); min-height: 0; }
 .wa-media-slot {
   display: grid;
   place-items: center;
