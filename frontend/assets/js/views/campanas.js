@@ -182,6 +182,13 @@
   function plural(n, one, many) { return ui.formatNumber(n) + ' ' + (Number(n) === 1 ? one : many); }
   function num(v) { return Number(v) || 0; }
   function itemsOf(data) { return (data && data.items) || []; }
+  /** Minúsculas y sin tildes, para buscar «tuquerres» y encontrar «Túquerres». */
+  function fold(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  function searchBox(placeholder, onInput) {
+    var input = h('input', { type: 'search', class: 'input pick-search__input', placeholder: placeholder, autocomplete: 'off', aria: { label: placeholder } });
+    input.addEventListener('input', function () { onInput(fold(input.value)); });
+    return h('label', { class: 'pick-search' }, ui.icon('search', { size: 16 }), input);
+  }
 
   function every(fn, ms) {
     var t = setInterval(function () { if (document.visibilityState === 'visible') fn(); }, ms);
@@ -209,6 +216,7 @@
   /** Por qué una plantilla no sirve para campañas (espejo de templates.usableProblem). */
   function unusableReason(t) {
     if (!t || t.usableForCampaigns) return null;
+    if (t.name === 'hello_world') return 'Es la plantilla de prueba de Meta (en inglés): no es para clientes.';
     if (t.status !== 'APPROVED') {
       if (t.status === 'REJECTED') return 'Meta la rechazó' + (t.rejectedReason ? ': ' + t.rejectedReason : '.');
       return 'Todavía no está aprobada por Meta (' + String(t.statusLabel || t.status).toLowerCase() + ').';
@@ -269,7 +277,7 @@
   function filtersText(f) {
     var parts = [];
     var x = f || {};
-    if (x.cities && x.cities.length) parts.push('Ciudades: ' + x.cities.join(', '));
+    if (x.cities && x.cities.length) parts.push('Municipios: ' + x.cities.join(', '));
     if (x.tags && x.tags.length) parts.push('Etiquetas: ' + x.tags.join(', '));
     if (x.stages && x.stages.length) parts.push('Etapas: ' + x.stages.map(function (s) { return ui.labels.stage[s] || s; }).join(', '));
     return parts;
@@ -600,6 +608,86 @@
     return el;
   }
 
+  /**
+   * Municipios de Cofinal por departamento (con cuántos contactos hay en
+   * cada uno), buscador y «elegir todo el departamento». Aparte, las ciudades
+   * de contactos que no están en la lista de Cofinal.
+   */
+  function placePicker(o) {
+    var selected = (o.selected || []).slice();
+    var query = '';
+    var labelId = ui.uid('places');
+    var groups = [];
+    var byDep = {};
+    (o.places || []).forEach(function (p) {
+      if (!byDep[p.department]) { byDep[p.department] = []; groups.push(p.department); }
+      byDep[p.department].push({ value: p.name, count: num(p.count) });
+    });
+    var others = (o.otherCities || []).map(function (c) { return { value: c.name, count: num(c.count) }; });
+    var allValues = [];
+    groups.forEach(function (g) { byDep[g].forEach(function (x) { allValues.push(fold(x.value)); }); });
+    others.forEach(function (x) { allValues.push(fold(x.value)); });
+    selected.forEach(function (v) { if (allValues.indexOf(fold(v)) < 0) { others.push({ value: v, count: 0 }); allValues.push(fold(v)); } });
+    if (others.length) { groups.push('__otras'); byDep.__otras = others; }
+
+    function isOn(v) { return selected.some(function (x) { return fold(x) === fold(v); }); }
+    function set(v, on) {
+      selected = selected.filter(function (x) { return fold(x) !== fold(v); });
+      if (on) selected.push(v);
+    }
+    var summary = h('p', { class: 'place-pick__summary', aria: { live: 'polite' } });
+    var list = h('div', { class: 'place-pick__list', role: 'group', aria: { labelledby: labelId } });
+    function changed() { paint(); o.onChange(selected.slice()); }
+    function paintSummary() {
+      ui.clear(summary);
+      if (!selected.length) { summary.appendChild(h('span', { text: 'Ninguno elegido: le llega a todos los municipios.' })); return; }
+      summary.appendChild(h('span', { class: 'text-strong', text: plural(selected.length, 'municipio elegido', 'municipios elegidos') + ': ' }));
+      summary.appendChild(h('span', { text: selected.slice(0, 6).join(', ') + (selected.length > 6 ? ' y ' + (selected.length - 6) + ' más' : '') }));
+      summary.appendChild(h('button', { type: 'button', class: 'link place-pick__clear', text: 'Quitar todos', onClick: function () { selected = []; changed(); } }));
+    }
+    function paint() {
+      ui.clear(list);
+      var any = false;
+      groups.forEach(function (g) {
+        var items = byDep[g].filter(function (x) { return !query || fold(x.value).indexOf(query) >= 0; });
+        if (!items.length) return;
+        any = true;
+        var allOn = items.every(function (x) { return isOn(x.value); });
+        var title = g === '__otras' ? 'Otras ciudades de los contactos' : g;
+        var head = h('div', { class: 'place-pick__head' },
+          h('span', { class: 'place-pick__dep', text: title }),
+          h('span', { class: 'place-pick__n', text: plural(items.length, 'municipio', 'municipios') }),
+          items.length > 1 ? h('button', {
+            type: 'button',
+            class: 'link place-pick__all',
+            text: allOn ? 'Quitar todos' : 'Elegir todos',
+            onClick: function () { items.forEach(function (x) { set(x.value, !allOn); }); changed(); },
+          }) : null);
+        var chips = h('div', { class: 'toggle-chips' }, items.map(function (x) {
+          return h('button', {
+            type: 'button',
+            class: 'toggle-chip',
+            aria: { pressed: String(isOn(x.value)) },
+            title: x.count ? plural(x.count, 'contacto', 'contactos') + ' en ' + x.value : 'Sin contactos todavía',
+            onClick: function () { set(x.value, !isOn(x.value)); changed(); },
+          }, ui.icon('check', { size: 14 }), h('span', { text: x.value }),
+            x.count ? h('span', { class: 'toggle-chip__count', text: ui.formatNumber(x.count) }) : null);
+        }));
+        list.appendChild(h('section', { class: 'place-pick__group' }, head, chips));
+      });
+      if (!any) list.appendChild(h('p', { class: 'field__hint', text: groups.length ? 'Ningún municipio coincide con la búsqueda.' : (o.emptyText || 'No hay municipios configurados.') }));
+      paintSummary();
+    }
+    var search = searchBox('Buscar municipio', function (q) { query = q; paint(); });
+    paint();
+    var wrap = h('div', { class: 'field place-pick' },
+      h('span', { class: 'field__label', id: labelId, text: o.label }),
+      o.hint ? h('p', { class: 'field__hint', text: o.hint }) : null,
+      search, summary, list);
+    wrap.getValues = function () { return selected.slice(); };
+    return wrap;
+  }
+
   async function renderWizard(container, ctx, id) {
     var editing = Boolean(id);
     ctx.setTitle(editing ? 'Editar campaña' : 'Nueva campaña');
@@ -650,7 +738,7 @@
       excluded: null,
     };
     if (!s.templateId) {
-      var firstOk = templates.find(function (t) { return t.usableForCampaigns; });
+      var firstOk = templates.find(function (t) { return t.usableForCampaigns && t.name !== 'hello_world'; });
       if (firstOk) s.templateId = firstOk.id;
     }
     function tpl() {
@@ -666,12 +754,60 @@
 
     /* ---- 1. Mensaje ---- */
     var nameField = ui.field({ label: 'Nombre de la campaña', name: 'name', maxlength: 80, required: true, value: camp ? camp.name : '', placeholder: 'Por ejemplo: Navidad 2026 Pasto', hint: 'Solo lo ve el equipo, no los clientes.' });
-    var tplHost = h('div', { class: 'tpl-picker', role: 'radiogroup', aria: { label: 'Plantilla' } });
+    var tplHost = h('div', { class: 'tpl-picker' });
     var tplError = h('p', { class: 'field__error', hidden: true });
 
+    var tplQuery = '';
+    var tplSearch = searchBox('Buscar plantilla por nombre o texto', function (q) { tplQuery = q; paintTemplates(); });
+    function tplRow(t, reason) {
+      var buttons = (t.buttons || []).length;
+      var meta = h('span', { class: 'tpl-opt__meta meta-list' },
+        h('span', { text: t.categoryLabel || t.category }),
+        h('span', { text: HEADER_LABEL[t.headerFormat] || t.headerFormat }),
+        h('span', { text: buttons ? plural(buttons, 'botón', 'botones') : 'Sin botones' }));
+      var text = String(t.bodyText || '').replace(VAR_RE, '[nombre]');
+      var body = h('span', { class: 'tpl-opt__body', text: text });
+      // «Ver más»: el texto completo sin salir de la lista (no cambia la elegida).
+      var toggle = text.length > 70 ? h('button', {
+        type: 'button',
+        class: 'link tpl-opt__more',
+        text: 'Ver más',
+        aria: { expanded: 'false' },
+        onClick: function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+          e.currentTarget.setAttribute('aria-expanded', String(open));
+          e.currentTarget.textContent = open ? 'Ver menos' : 'Ver más';
+          body.classList.toggle('is-open', open);
+        },
+      }) : null;
+      if (reason) {
+        return h('div', { class: 'tpl-opt tpl-opt--compact is-disabled' },
+          h('span', { class: 'tpl-opt__main' },
+            h('span', { class: 'tpl-opt__top' }, h('span', { class: 'tpl-opt__name', text: t.name }), ui.statusBadge('template', t.status, t.statusLabel)),
+            body, toggle,
+            h('span', { class: 'tpl-opt__reason' }, ui.icon('ban', { size: 14 }), h('span', { text: reason }))));
+      }
+      var input = h('input', { type: 'radio', name: 'templateId', value: String(t.id), class: 'tpl-opt__radio', checked: t.id === s.templateId });
+      input.addEventListener('change', function () {
+        if (!input.checked) return;
+        s.templateId = t.id;
+        tplError.hidden = true;
+        onTemplateChange();
+      });
+      return h('label', { class: 'tpl-opt tpl-opt--compact' }, input,
+        h('span', { class: 'tpl-opt__main' },
+          h('span', { class: 'tpl-opt__top' },
+            h('span', { class: 'tpl-opt__name', text: t.name }),
+            t.isExample ? ui.badge('Ejemplo', 'warn', { dot: false }) : null,
+            meta),
+          body, toggle));
+    }
     function paintTemplates() {
       ui.clear(tplHost);
       if (!templates.length) {
+        tplSearch.hidden = true;
         var canSync = ctx.can('templates.manage');
         tplHost.appendChild(ui.empty({
           icon: 'scroll',
@@ -684,7 +820,7 @@
             ui.withBusy(e.currentTarget, async function () {
               var res = await api.post('/api/templates/sync', {});
               templates = itemsOf(res);
-              var ok = templates.find(function (t) { return t.usableForCampaigns; });
+              var ok = templates.find(function (t) { return t.usableForCampaigns && t.name !== 'hello_world'; });
               if (ok && !s.templateId) s.templateId = ok.id;
               ui.toast('Plantillas sincronizadas.', 'ok');
               paintTemplates();
@@ -694,36 +830,30 @@
         }));
         return;
       }
-      var sorted = templates.slice().sort(function (a, b) { return (b.usableForCampaigns ? 1 : 0) - (a.usableForCampaigns ? 1 : 0); });
-      sorted.forEach(function (t) {
-        var reason = unusableReason(t);
-        var input = h('input', { type: 'radio', name: 'templateId', value: String(t.id), class: 'tpl-opt__radio', checked: t.id === s.templateId, disabled: Boolean(reason) });
-        input.addEventListener('change', function () {
-          if (!input.checked) return;
-          s.templateId = t.id;
-          tplError.hidden = true;
-          onTemplateChange();
-        });
-        var buttons = (t.buttons || []).length;
-        tplHost.appendChild(h('label', { class: ['tpl-opt', reason ? 'is-disabled' : null] },
-          input,
-          h('span', { class: 'tpl-opt__main' },
-            h('span', { class: 'tpl-opt__top' },
-              h('span', { class: 'tpl-opt__name', text: t.name }),
-              t.isExample ? ui.badge('Ejemplo', 'warn', { dot: false }) : null,
-              reason ? ui.statusBadge('template', t.status, t.statusLabel) : null),
-            h('span', { class: 'tpl-opt__meta meta-list meta-list--wrap' },
-              h('span', { text: t.categoryLabel || t.category }),
-              h('span', { text: HEADER_LABEL[t.headerFormat] || t.headerFormat }),
-              h('span', { text: buttons ? plural(buttons, 'botón', 'botones') : 'Sin botones' })),
-            h('span', { class: 'tpl-opt__body', text: String(t.bodyText || '').replace(VAR_RE, '[nombre]') }),
-            reason ? h('span', { class: 'tpl-opt__reason' }, ui.icon('ban', { size: 14 }), h('span', { text: reason })) : null)));
-      });
+      var usable = templates.filter(function (t) { return !unusableReason(t); });
+      var blocked = templates.filter(function (t) { return unusableReason(t); });
+      tplSearch.hidden = usable.length < 5;
+      var match = function (t) { return !tplQuery || fold(t.name + ' ' + (t.bodyText || '')).indexOf(tplQuery) >= 0; };
+      var shown = usable.filter(function (t) { return match(t) || t.id === s.templateId; });
+      var box = h('div', { class: 'tpl-list', role: 'radiogroup', aria: { label: 'Plantillas que se pueden usar' } });
+      if (!usable.length) {
+        box.appendChild(h('p', { class: 'tpl-list__empty', text: 'Ninguna plantilla se puede usar todavía. Revisa abajo por qué.' }));
+      } else if (!shown.length) {
+        box.appendChild(h('p', { class: 'tpl-list__empty', text: 'Ninguna plantilla coincide con la búsqueda.' }));
+      }
+      shown.forEach(function (t) { box.appendChild(tplRow(t, null)); });
+      tplHost.appendChild(box);
+      if (blocked.length) {
+        var more = h('details', { class: 'tpl-blocked' },
+          h('summary', { text: plural(blocked.length, 'plantilla no se puede usar', 'plantillas no se pueden usar') + ' en campañas: ver por qué' }),
+          h('div', { class: 'tpl-list tpl-list--blocked' }, blocked.map(function (t) { return tplRow(t, unusableReason(t)); })));
+        tplHost.appendChild(more);
+      }
     }
 
     var step1 = stepCard('Mensaje', 'Ponle un nombre y elige la plantilla aprobada que se va a enviar.',
       h('div', { class: 'stack' }, nameField,
-        h('div', { class: 'field' }, h('span', { class: 'field__label', text: 'Plantilla' }), tplHost, tplError)));
+        h('div', { class: 'field' }, h('span', { class: 'field__label', text: 'Plantilla' }), tplSearch, tplHost, tplError)));
 
     /* ---- 2. Flyer ---- */
     var fileInput = h('input', { type: 'file', accept: 'image/jpeg,image/png', class: 'sr-only', id: ui.uid('flyer') });
@@ -802,7 +932,14 @@
     /* ---- 3. Audiencia ---- */
     var countHost = h('div', { class: 'aud-count', aria: { live: 'polite' } });
     var audError = h('p', { class: 'field__error', hidden: true });
-    var cityChips = toggleChips({
+    var cityChips = filterOpts.places ? placePicker({
+      label: 'Municipios',
+      hint: 'Los municipios donde Cofinal tiene agencia. El número es cuántos contactos hay en cada uno.',
+      places: filterOpts.places,
+      otherCities: filterOpts.otherCities,
+      selected: s.filters.cities,
+      onChange: function (v) { s.filters.cities = v; recount(); },
+    }) : toggleChips({
       label: 'Ciudades',
       options: (filterOpts.cities || []).map(function (c) { return { value: c, label: c }; }),
       selected: s.filters.cities,
