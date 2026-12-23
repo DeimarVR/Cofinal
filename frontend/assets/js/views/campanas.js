@@ -924,10 +924,69 @@
       ui.clear(previewHost);
       previewHost.appendChild(messagePreview(tpl(), { flyerSrc: s.flyerSrc }));
     }
+    /* ---- Prueba: el mensaje real a un solo número del equipo ---- */
+    var TEST_KEY = 'cofinal.testPhone';
+    var savedTestPhone = '';
+    try { savedTestPhone = window.localStorage.getItem(TEST_KEY) || ''; } catch (e) { savedTestPhone = ''; }
+    var testField = ui.field({
+      label: 'Celular de prueba',
+      name: 'testPhone',
+      type: 'tel',
+      autocomplete: 'tel',
+      maxlength: 20,
+      placeholder: 'Por ejemplo: 316 353 5347',
+      value: savedTestPhone,
+      hint: 'Le llega igual que a los clientes, con el flyer. Úsalo solo con celulares del equipo.',
+    });
+    var testResult = h('p', { class: 'wz-test__result', aria: { live: 'polite' }, hidden: true });
+    var testBtn = ui.button('Enviar prueba', {
+      variant: 'secondary',
+      icon: 'send',
+      onClick: function (e) {
+        var btn = e.currentTarget;
+        testResult.hidden = true;
+        testField.setError('');
+        var t = tpl();
+        if (!t || unusableReason(t)) {
+          testField.setError('Elige primero una plantilla que se pueda usar.');
+          return;
+        }
+        var phone = testField.input.value.trim();
+        if (!phone) { testField.setError('Escribe el celular para la prueba.'); testField.input.focus(); return; }
+        var fd = new FormData();
+        fd.append('templateId', String(t.id));
+        fd.append('phone', phone);
+        if (t.headerFormat === 'IMAGE') {
+          if (s.flyerFile) fd.append('flyer', s.flyerFile, s.flyerFile.name);
+          else if (s.id && s.hadFlyer && !s.removeFlyer) fd.append('campaignId', String(s.id));
+          else { setFlyerError('Sube el flyer para mandar la prueba.'); flyerBox.scrollIntoView({ block: 'center' }); return; }
+        }
+        ui.withBusy(btn, async function () {
+          try {
+            var res = await api.upload('/api/campaigns/test', fd);
+            try { window.localStorage.setItem(TEST_KEY, phone); } catch (e2) { /* sin almacenamiento */ }
+            testResult.textContent = 'Listo: la prueba salió a ' + res.to + '. Revisa ese WhatsApp en un momento.';
+            testResult.hidden = false;
+            ui.toast('Prueba enviada a ' + res.to + '.', 'ok');
+          } catch (err) {
+            var c = err && err.code;
+            if (c === 'BAD_PHONE' || c === 'OPTED_OUT' || c === 'SUPPRESSED') { testField.setError(err.message); testField.input.focus(); return; }
+            if (c === 'FLYER_REQUIRED' || c === 'BAD_FLYER' || c === 'FLYER_TOO_LARGE' || c === 'FLYER_NOT_ALLOWED') { setFlyerError(err.message); flyerBox.scrollIntoView({ block: 'center' }); return; }
+            throw err;
+          }
+        });
+      },
+    });
+    var testBox = h('section', { class: 'wz-test', aria: { label: 'Probar antes de lanzar' } },
+      h('h3', { class: 'wz-test__title', text: 'Probar antes de lanzar' }),
+      h('p', { class: 'wz-test__text', text: 'Mándate el mensaje a tu WhatsApp para ver cómo llega. No cuenta como campaña.' }),
+      testField, testBtn, testResult);
+
     var preview = h('aside', { class: 'wz-preview', aria: { label: 'Vista previa' } },
       h('h2', { class: 'wz-preview__title', text: 'Así lo verá ' + PREVIEW_NAME }),
       previewHost,
-      h('p', { class: 'wz-preview__note', text: 'El nombre cambia por el primer nombre de cada cliente. Los botones le permiten responder con un toque: «No recibir más» lo saca de futuras campañas.' }));
+      h('p', { class: 'wz-preview__note', text: 'El nombre cambia por el primer nombre de cada cliente. Los botones le permiten responder con un toque: «No recibir más» lo saca de futuras campañas.' }),
+      testBox);
 
     /* ---- 3. Audiencia ---- */
     var countHost = h('div', { class: 'aud-count', aria: { live: 'polite' } });

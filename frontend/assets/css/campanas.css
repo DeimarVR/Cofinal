@@ -364,3 +364,20 @@
   font-weight: 800;
 }
 @media (pointer: coarse) { .place-pick .toggle-chip { min-height: var(--tap); } }
+
+/* Prueba antes de lanzar (debajo de la vista previa) */
+.wz-test {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s4);
+  padding: var(--s4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  text-align: left;
+}
+.wz-test__title { margin: 0; font-size: var(--fs-md, 1rem); font-weight: 800; }
+.wz-test__text { margin: 0; font-size: var(--fs-sm); color: var(--text-soft); }
+.wz-test .btn { align-self: flex-start; }
+.wz-test__result { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--green-ink); }
