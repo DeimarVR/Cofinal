@@ -1,12 +1,13 @@
-/* Cofinal · Embajadores y solicitudes de la página */
-.emb-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s3) var(--s4);
-}
-.emb-form__text { flex: 1 1 320px; display: grid; gap: var(--s1); }
-.emb-form__text p { max-width: 70ch; }
+/* Cofinal · Embajadores y clientes que el bot les pasa */
 .cluster--center { justify-content: center; }
 .emb-file { width: 100%; font: inherit; padding: var(--s2) 0; }
+.emb-comment { font-style: italic; max-width: 32ch; }
+.emb-ups { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.emb-up { display: grid; gap: var(--s1); padding: var(--s3); border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.emb-up__head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.emb-up__text { white-space: pre-wrap; }
+.emb-aviso { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s1); }
+.emb-actions { display: grid; gap: var(--s1); justify-items: end; }
+@media (max-width: 719px) {
+  .emb-actions { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-start; }
+}

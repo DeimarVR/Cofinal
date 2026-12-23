@@ -56,7 +56,6 @@ http.createServer((req, res) => {
   if (url === '/') { res.writeHead(302, { Location: '/app' }); res.end(); return; }
   if (url === '/login') return send(res, 200, path.join(ROOT, 'pages', 'login.html'));
   if (url === '/app') return send(res, 200, path.join(ROOT, 'pages', 'app.html'));
-  if (url === '/solicitud') return send(res, 200, path.join(ROOT, 'pages', 'solicitud.html'));
   if (url === '/manifest.webmanifest') return send(res, 200, path.join(ROOT, 'manifest.webmanifest'));
   if (url === '/sw.js') return send(res, 200, path.join(ROOT, 'sw.js'));
   if (url.startsWith('/assets/')) {

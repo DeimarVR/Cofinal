@@ -1,32 +1,58 @@
 /*
  * Cofinal · views/embajadores.js
- * Solicitudes de la página (GET /api/ambassadors/leads, reintentar aviso) y
- * embajadores digitales por agencia (GET/POST/PATCH/DELETE /api/ambassadors,
- * POST /api/ambassadors/import con el Excel).
+ * Clientes que el bot pasó a un embajador y cómo le fue (GET
+ * /api/ambassadors/leads, reintentar aviso) y embajadores digitales por agencia
+ * (GET/POST/PATCH/DELETE /api/ambassadors, POST /api/ambassadors/import).
  */
 (function () {
   'use strict';
 
   var h = ui.h;
-  var FORM_PATH = '/solicitud';
   var STATUS_TONE = { pendiente: 'info', avisada: 'ok', sin_embajador: 'warn', fallo_aviso: 'danger' };
+  var OUTCOME_TONE = { atendido: 'ok', solicitud: 'ok', no_contesta: 'warn', no_interesa: 'muted' };
+  var FOLLOWUP_TONE = { pendiente: 'muted', preguntado: 'info', respondido: 'ok', sin_respuesta: 'danger' };
+  var TEMPLATE_WHAT = { aviso_cliente_embajador: 'el aviso del cliente nuevo', seguimiento_embajador: 'la pregunta de cómo le fue' };
 
   function plural(n, one, many) {
     return ui.formatNumber(n) + ' ' + (Number(n) === 1 ? one : many);
   }
 
-  function templateNote(t) {
-    if (!t || t.ready) return null;
-    var status = t.status === 'PENDING' ? 'está en revisión de Meta'
-      : t.status === 'REJECTED' ? 'fue rechazada por Meta'
-        : t.status ? 'no está aprobada (' + t.status + ')' : 'aún no se ha creado en Meta';
+  function templateNote(list) {
+    var waiting = (list || []).filter(function (t) { return !t.ready; });
+    if (!waiting.length) return null;
+    var parts = waiting.map(function (t) {
+      var st = t.status === 'PENDING' ? 'en revisión' : t.status === 'REJECTED' ? 'rechazada' : t.status ? t.status : 'sin crear';
+      return (TEMPLATE_WHAT[t.name] || t.name) + ' («' + t.name + '», ' + st + ')';
+    });
     return h('div', { class: 'note note--warn', role: 'note' }, ui.icon('clock'),
-      h('p', null, h('strong', { text: 'El aviso a los embajadores todavía no sale. ' }),
-        'La plantilla «' + (t.name || 'nueva_solicitud_web') + '» ' + status + '. ' +
-        'Las solicitudes quedan guardadas y el aviso se manda solo apenas Meta la apruebe.'));
+      h('p', null, h('strong', { text: 'Meta aún no aprueba ' + (waiting.length === 1 ? 'una plantilla' : 'las plantillas') + ' de los embajadores: ' }),
+        parts.join(' y ') + '. Mientras tanto el bot igual pasa los clientes; el WhatsApp al embajador sale solo apenas Meta la apruebe.'));
   }
 
-  /* ---- Solicitudes --------------------------------------------------------- */
+  function outcomeView(l) {
+    if (l.outcome) return ui.badge(l.outcomeLabel, OUTCOME_TONE[l.outcome] || 'muted');
+    return ui.badge(l.followupLabel, FOLLOWUP_TONE[l.followupStatus] || 'muted');
+  }
+
+  function showUpdates(l) {
+    var items = (l.updates || []).slice().reverse().map(function (u) {
+      return h('li', { class: 'emb-up' },
+        h('p', { class: 'emb-up__head' },
+          u.outcomeLabel ? ui.badge(u.outcomeLabel, OUTCOME_TONE[u.outcome] || 'muted') : null,
+          h('span', { class: 'text-soft text-sm', title: ui.formatDateTime(u.createdAt), text: ui.relativeTime(u.createdAt) })),
+        u.comment ? h('p', { class: 'emb-up__text', text: u.comment }) : null);
+    });
+    ui.modal({
+      title: 'Cómo le fue con ' + (l.fullName || 'el cliente'),
+      icon: 'chat',
+      content: h('div', { class: 'stack' },
+        h('p', { class: 'text-soft', text: (l.ambassador ? l.ambassador.fullName + ' · ' : '') + l.agency }),
+        items.length ? h('ol', { class: 'emb-ups', role: 'list' }, items) : h('p', { text: 'El embajador aún no ha respondido.' })),
+      actions: [{ label: 'Cerrar', variant: 'primary', submit: true, value: true }],
+    });
+  }
+
+  /* ---- Clientes pasados a embajadores ------------------------------------- */
   function leadsPanel(ctx, pane) {
     var canManage = ctx.can('ambassadors.manage');
     var cursor = null;
@@ -36,47 +62,48 @@
     var tableHost = h('div');
     var moreBtn = ui.button('Ver más', { variant: 'secondary', icon: 'chevronDown' });
     moreBtn.hidden = true;
-    var formUrl = window.location.origin + FORM_PATH;
-    var openForm = ui.button('Abrir formulario', { variant: 'secondary', icon: 'external', href: FORM_PATH });
-    openForm.setAttribute('target', '_blank');
-    openForm.setAttribute('rel', 'noopener');
 
     pane.appendChild(noteHost);
-    pane.appendChild(h('section', { class: 'card emb-form' },
-      h('div', { class: 'emb-form__text' },
-        h('p', { class: 'text-strong', text: 'Formulario de la página' }),
-        h('p', { class: 'text-soft text-sm', text: 'La persona deja nombre, celular, municipio y qué necesita. Le llega por turno al embajador de esa agencia por WhatsApp. Cuando se conecte cofinal.com.co, este mismo formulario va en la página.' })),
-      h('div', { class: 'cluster' },
-        ui.copyButton(formUrl, { label: 'Copiar enlace' }),
-        openForm)));
     pane.appendChild(summary);
-    pane.appendChild(h('section', { class: 'card card--flush', aria: { label: 'Solicitudes de la página' } }, tableHost));
+    pane.appendChild(h('section', { class: 'card card--flush', aria: { label: 'Clientes pasados a embajadores' } }, tableHost));
     pane.appendChild(h('div', { class: 'cluster cluster--center' }, moreBtn));
 
     function personCell(l) {
       return h('span', null,
         h('span', { class: 'text-strong', text: l.fullName || 'Sin nombre' }),
-        h('span', { class: 'cell-sub', text: l.phone }));
+        h('span', { class: 'cell-sub', text: l.phone }),
+        l.need ? h('span', { class: 'cell-sub', text: 'Le interesa: ' + l.need }) : null);
     }
-    function needCell(l) {
+    function placeCell(l) {
+      var asked = l.requestedCity || l.agency;
       return h('span', null,
-        h('span', { text: l.need || '—' }),
-        l.message ? h('span', { class: 'cell-sub', text: l.message }) : null);
+        h('span', { text: asked }),
+        l.nearest ? h('span', { class: 'cell-sub', text: 'Agencia más cercana: ' + l.agency }) : null);
     }
     function ambassadorCell(l) {
-      if (!l.ambassador) return h('span', { class: 'text-soft', text: 'Sin embajador activo' });
+      var aviso = h('span', { class: 'emb-aviso' },
+        ui.badge(l.statusLabel, STATUS_TONE[l.status] || 'muted'),
+        l.status === 'avisada' && l.notifiedAt ? h('span', { class: 'text-soft text-xs', text: ui.relativeTime(l.notifiedAt) }) : null);
+      if (!l.ambassador) return h('span', null, h('span', { class: 'text-soft', text: 'Sin embajador activo' }), aviso);
       return h('span', null,
         h('span', { text: l.ambassador.fullName }),
-        h('span', { class: 'cell-sub', text: l.ambassador.phone }));
+        h('span', { class: 'cell-sub', text: l.ambassador.phone }),
+        aviso,
+        (l.status === 'fallo_aviso' || l.status === 'pendiente') && l.notifyError ? h('span', { class: 'cell-sub', text: l.notifyError }) : null);
     }
-    function statusCell(l) {
+    function resultCell(l) {
+      var n = (l.updates || []).length;
       return h('span', null,
-        ui.badge(l.statusLabel, STATUS_TONE[l.status] || 'muted'),
-        (l.status === 'fallo_aviso' || l.status === 'pendiente') && l.notifyError ? h('span', { class: 'cell-sub', text: l.notifyError }) : null,
-        l.status === 'avisada' && l.notifiedAt ? h('span', { class: 'cell-sub', text: ui.relativeTime(l.notifiedAt) }) : null);
+        outcomeView(l),
+        l.lastComment ? h('span', { class: 'cell-sub emb-comment', text: '«' + l.lastComment + '»' }) : null,
+        n > 1 ? h('span', { class: 'cell-sub', text: plural(n, 'respuesta', 'respuestas') }) : null);
     }
     function actionsCell(l) {
-      var bits = [ui.button('Ver contacto', { variant: 'ghost', size: 'sm', icon: 'user', href: '#/contactos/' + l.contactId })];
+      var bits = [];
+      if ((l.updates || []).length) {
+        bits.push(ui.button('Respuestas', { variant: 'ghost', size: 'sm', icon: 'chat', onClick: function () { showUpdates(l); } }));
+      }
+      bits.push(ui.button('Cliente', { variant: 'ghost', size: 'sm', icon: 'user', href: '#/contactos/' + l.contactId }));
       if (canManage && (l.status === 'fallo_aviso' || l.status === 'pendiente') && l.ambassador) {
         var b = ui.button('Reintentar aviso', { variant: 'secondary', size: 'sm', icon: 'send' });
         b.addEventListener('click', function () {
@@ -89,25 +116,24 @@
         });
         bits.push(b);
       }
-      return h('span', { class: 'cluster cluster--end' }, bits);
+      return h('span', { class: 'emb-actions' }, bits);
     }
 
     var tbl = ui.table({
-      caption: 'Solicitudes de la página',
+      caption: 'Clientes pasados a embajadores',
       hideEmptyOnPhone: true,
       columns: [
         { key: 'createdAt', label: 'Llegó', render: function (l) { return h('span', { title: ui.formatDateTime(l.createdAt), text: ui.relativeTime(l.createdAt) }); } },
-        { key: 'fullName', label: 'Persona', primary: true, render: personCell },
-        { key: 'agency', label: 'Municipio' },
-        { key: 'need', label: 'Necesita', render: needCell },
-        { key: 'ambassador', label: 'Embajador', render: ambassadorCell },
-        { key: 'status', label: 'Aviso', render: statusCell },
-        { key: 'actions', label: 'Acciones', actions: true, render: actionsCell },
+        { key: 'fullName', label: 'Cliente', primary: true, render: personCell },
+        { key: 'requestedCity', label: 'Municipio', render: placeCell },
+        { key: 'ambassador', label: 'Embajador y aviso', render: ambassadorCell },
+        { key: 'outcome', label: 'Cómo le fue', render: resultCell },
+        { key: 'actions', label: 'Acciones', actions: true, className: 'is-actions--inline', render: actionsCell },
       ],
       empty: ui.empty({
         icon: 'inbox',
-        title: 'Aún no hay solicitudes',
-        message: 'Cuando alguien llene el formulario de la página, aparece aquí con el embajador al que le llegó.',
+        title: 'Aún no hay clientes pasados',
+        message: 'Cuando el bot tenga los datos de alguien, se lo pasa al embajador de su agencia y aparece aquí.',
       }),
     });
 
@@ -125,9 +151,10 @@
         var c = data.last30 || {};
         var total = Object.keys(c).reduce(function (acc, k) { return acc + c[k]; }, 0);
         summary.textContent = total
-          ? 'Últimos 30 días: ' + plural(total, 'solicitud', 'solicitudes') + ', ' + plural(c.avisada || 0, 'avisada', 'avisadas')
-            + ((c.pendiente || 0) ? ', ' + plural(c.pendiente, 'por avisar', 'por avisar') : '')
-            + ((c.fallo_aviso || 0) ? ', ' + plural(c.fallo_aviso, 'con error', 'con error') : '')
+          ? 'Últimos 30 días: ' + plural(total, 'cliente pasado', 'clientes pasados') + ', '
+            + plural(c.respondido || 0, 'con respuesta', 'con respuesta') + ', '
+            + plural((c.pendiente || 0) + (c.preguntado || 0), 'esperando', 'esperando')
+            + ((c.sin_respuesta || 0) ? ', ' + plural(c.sin_respuesta, 'sin respuesta del embajador', 'sin respuesta del embajador') : '') + '.'
           : '';
         ui.clear(tableHost);
         tbl.setRows(rows);
@@ -143,7 +170,7 @@
 
     return {
       load: function () { return load(true); },
-      setTemplate: function (t) { ui.clear(noteHost); ui.append(noteHost, templateNote(t)); },
+      setTemplates: function (t) { ui.clear(noteHost); ui.append(noteHost, templateNote(t)); },
     };
   }
 
@@ -175,7 +202,7 @@
         try {
           await api.patch('/api/ambassadors/' + encodeURIComponent(a.id), { isActive: want });
           a.isActive = want;
-          ui.toast(want ? a.fullName + ' vuelve a recibir solicitudes.' : a.fullName + ' queda en pausa.', 'ok');
+          ui.toast(want ? a.fullName + ' vuelve a recibir clientes.' : a.fullName + ' queda en pausa.', 'ok');
           paint();
         } catch (err) {
           t.input.checked = !want;
@@ -189,7 +216,7 @@
     var columns = [
       { key: 'fullName', label: 'Embajador', primary: true, render: personCell },
       { key: 'agency', label: 'Agencia', render: agencyCell },
-      { key: 'leads30', label: 'Solicitudes (30 días)', align: 'end', render: function (a) { return ui.formatNumber(a.leads30 || 0); } },
+      { key: 'leads30', label: 'Clientes (30 días)', align: 'end', render: function (a) { return ui.formatNumber(a.leads30 || 0); } },
       { key: 'isActive', label: 'Estado', render: statusCell },
     ];
     if (canManage) {
@@ -215,7 +242,7 @@
       items.forEach(function (a) { agencies[a.agency] = true; if (a.isActive) active += 1; });
       summary.textContent = items.length
         ? plural(items.length, 'embajador', 'embajadores') + ' en ' + plural(Object.keys(agencies).length, 'agencia', 'agencias')
-          + '; ' + plural(active, 'recibe', 'reciben') + ' solicitudes. Dentro de cada agencia les llegan por turnos.'
+          + '; ' + plural(active, 'recibe', 'reciben') + ' clientes. Dentro de cada agencia les llegan por turnos.'
         : '';
       ui.clear(tableHost);
       tbl.setRows(items);
@@ -229,7 +256,7 @@
         var data = await api.get('/api/ambassadors', { signal: ctx.signal });
         if (!ctx.isActive()) return;
         items = data.items || [];
-        if (onTemplate) onTemplate(data.template);
+        if (onTemplate) onTemplate(data.templates);
         paint();
       } catch (err) {
         if (err.handled || !ctx.isActive()) return;
@@ -240,7 +267,7 @@
 
     function ambassadorForm(a) {
       var name = ui.field({ label: 'Nombre', name: 'fullName', maxlength: 80, value: a ? a.fullName : '', autocomplete: 'off' });
-      var phone = ui.field({ label: 'Celular corporativo', name: 'phone', type: 'tel', inputmode: 'tel', maxlength: 20, value: a ? a.phone : '', hint: 'Al que le llega el WhatsApp con cada solicitud.' });
+      var phone = ui.field({ label: 'Celular corporativo', name: 'phone', type: 'tel', inputmode: 'tel', maxlength: 20, value: a ? a.phone : '', hint: 'Al que le llega el WhatsApp con cada cliente.' });
       var agency = ui.field({ label: 'Agencia', name: 'agency', maxlength: 60, value: a ? a.agency : '', hint: 'Municipio de la agencia, por ejemplo Sandoná o San José de Albán.' });
       return { name: name, phone: phone, agency: agency, el: h('div', { class: 'stack' }, name, phone, agency) };
     }
@@ -308,7 +335,7 @@
             onClick: async function () {
               var ok = await ui.confirm({
                 title: '¿Quitar a ' + a.fullName + '?',
-                message: 'Deja de recibir solicitudes de ' + a.agency + '. Sus solicitudes anteriores se conservan, pero sin su nombre.',
+                message: 'Deja de recibir clientes de ' + a.agency + '. Los clientes que ya tenía se conservan, pero sin su nombre.',
                 confirmText: 'Quitar',
                 danger: true,
               });
@@ -390,7 +417,7 @@
   }
 
   function render(container, params, ctx) {
-    var active = params.query.tab === 'embajadores' ? 'embajadores' : 'solicitudes';
+    var active = params.query.tab === 'embajadores' ? 'embajadores' : 'clientes';
     var panelId = 'embajadores-panel';
     var panel = h('div', { id: panelId, role: 'tabpanel', class: 'stack', tabindex: '-1' });
     var leadsPane = h('div', { class: 'stack' });
@@ -400,7 +427,7 @@
     var loaded = {};
 
     var leadsCtl = leadsPanel(ctx, leadsPane);
-    var ambCtl = ambassadorsPanel(ctx, ambPane, leadsCtl.setTemplate);
+    var ambCtl = ambassadorsPanel(ctx, ambPane, leadsCtl.setTemplates);
 
     var canManage = ctx.can('ambassadors.manage');
     var importBtn = canManage ? ui.button('Cargar Excel', { variant: 'secondary', icon: 'upload' }) : null;
@@ -410,30 +437,30 @@
     if (addBtn) addBtn.addEventListener('click', ambCtl.openCreate);
 
     var tabsEl = ui.tabs({
-      label: 'Solicitudes y embajadores',
+      label: 'Clientes y embajadores',
       panelId: panelId,
       active: active,
-      items: [{ id: 'solicitudes', label: 'Solicitudes' }, { id: 'embajadores', label: 'Embajadores' }],
+      items: [{ id: 'clientes', label: 'Clientes' }, { id: 'embajadores', label: 'Embajadores' }],
       onChange: function (id) { show(id); window.history.replaceState(null, '', '#/embajadores' + (id === 'embajadores' ? '?tab=embajadores' : '')); },
     });
 
     function show(id) {
       active = id;
-      leadsPane.hidden = id !== 'solicitudes';
+      leadsPane.hidden = id !== 'clientes';
       ambPane.hidden = id !== 'embajadores';
       panel.setAttribute('aria-labelledby', 'tab-' + id);
       ctx.setActions(id === 'embajadores' ? [refreshBtn, importBtn, addBtn] : [refreshBtn]);
       if (!loaded[id]) {
         loaded[id] = true;
-        if (id === 'solicitudes') leadsCtl.load();
+        if (id === 'clientes') leadsCtl.load();
         else ambCtl.load();
       }
     }
     refreshBtn.addEventListener('click', function () {
-      if (active === 'solicitudes') { leadsCtl.load(); ambCtl.load(); } else ambCtl.load();
+      if (active === 'clientes') { leadsCtl.load(); ambCtl.load(); } else ambCtl.load();
     });
 
-    container.appendChild(h('p', { class: 'view__intro', text: 'Las personas que dejan sus datos en la página le llegan por turnos al embajador digital de la agencia de su municipio, por WhatsApp, para que las llame o les escriba.' }));
+    container.appendChild(h('p', { class: 'view__intro', text: 'Cuando el bot tiene los datos de un cliente, se lo pasa por turnos al embajador digital de la agencia de su municipio (o de la más cercana) por WhatsApp. Al otro día le pregunta cómo le fue, y lo que responda queda aquí y en la ficha del cliente.' }));
     container.appendChild(tabsEl);
     container.appendChild(panel);
     // El estado de la plantilla viene con la lista de embajadores.

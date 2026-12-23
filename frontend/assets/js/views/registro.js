@@ -79,7 +79,7 @@
     rrOrder: 'turno', city: 'ciudad', tags: 'etiquetas', stage: 'etapa', creditType: 'tipo de crédito',
     assignedTo: 'asesor', centralesStatus: 'centrales',
     whatsapp_daily_limit: 'límite diario', whatsapp_daily_margin: 'margen', campaign_cooldown_days: 'descanso entre campañas',
-    business_hours: 'horario', bot_cities: 'ciudades del bot', bot_credit_types: 'tipos de crédito del bot',
+    business_hours: 'horario', bot_cities: 'ciudades del bot', bot_credit_types: 'opciones de interés del bot',
     bot_texts: 'textos del bot', privacy_policy_url: 'política de datos',
   };
   var META_VALUES = { usuario_desconocido: 'correo que no existe', clave: 'contraseña incorrecta', inactivo: 'usuario inactivo' };

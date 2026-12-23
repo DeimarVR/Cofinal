@@ -22,15 +22,20 @@
     asesor: 'nombre del asesor asignado',
     politica: 'enlace a la política de datos',
     horario: 'días y horas de atención, como «de lunes a sábado de 8:00 a. m. a 6:00 p. m.»',
+    embajador: 'nombre del embajador que va a contactar al cliente',
+    agencia: 'agencia del embajador',
+    numero: 'celular del embajador',
   };
   // Orden y explicación de cada texto del bot.
   var BOT_TEXTS = [
     { key: 'saludo', label: 'Saludo inicial', when: 'Primer mensaje cuando alguien escribe.' },
     { key: 'aviso_datos', label: 'Aviso de tratamiento de datos', when: 'Solo a quien escribe por primera vez por WhatsApp y solo si hay política configurada abajo.' },
     { key: 'pregunta_ciudad', label: 'Pregunta por la ciudad', when: 'Va con la lista de ciudades.' },
-    { key: 'pregunta_credito', label: 'Pregunta por el tipo de crédito', when: 'Va con la lista de tipos de crédito.' },
+    { key: 'pregunta_credito', label: 'Pregunta qué le interesa', when: 'Va con los botones de «Qué le interesa» (Ahorro o Crédito).' },
     { key: 'pregunta_nombre', label: 'Pregunta por el nombre', when: 'El cliente responde escribiendo.' },
-    { key: 'asignado', label: 'Cuando se asigna un asesor', when: 'Al terminar, si hay asesor en turno.' },
+    { key: 'asignado_embajador', label: 'Cuando se pasa a un embajador', when: 'Al terminar: le dice al cliente qué embajador lo va a contactar y desde qué número.' },
+    { key: 'ya_asignado', label: 'Si el cliente vuelve a escribir', when: 'Una sola vez después de pasarlo al embajador; luego el bot no responde más.' },
+    { key: 'asignado', label: 'Cuando se asigna un asesor', when: 'Al terminar, solo si no hay embajadores cargados.' },
     { key: 'sin_asesor', label: 'Cuando no hay asesor disponible', when: 'Al terminar, si nadie está recibiendo leads.' },
     { key: 'fuera_de_horario', label: 'Fuera del horario de atención', when: 'Se agrega al final si escriben fuera del horario. {horario} se reemplaza por los días y horas de «Horario de atención».' },
     { key: 'no_por_ahora', label: 'Cuando responde «No por ahora»', when: 'Botón de la plantilla de campaña.' },
@@ -233,7 +238,7 @@
 
       /* Opciones del bot */
       var cities = ui.chipsInput({ label: 'Ciudades', placeholder: 'Nueva ciudad', values: values.bot_cities || [], max: 10, maxLength: 24, disabled: !canEdit, hint: 'Máximo 10 opciones de hasta 24 caracteres (límite de WhatsApp).' });
-      var credits = ui.chipsInput({ label: 'Tipos de crédito', placeholder: 'Nuevo tipo de crédito', values: values.bot_credit_types || [], max: 10, maxLength: 24, disabled: !canEdit, hint: 'Máximo 10 opciones de hasta 24 caracteres.' });
+      var credits = ui.chipsInput({ label: 'Qué le interesa', placeholder: 'Nueva opción', values: values.bot_credit_types || [], max: 10, maxLength: 24, disabled: !canEdit, hint: 'Con 3 opciones o menos salen como botones (hoy: Ahorro y Crédito). Máximo 10, de hasta 24 caracteres.' });
       host.appendChild(sectionCard({
         title: 'Opciones del bot',
         sub: 'Lo que el bot ofrece en las listas.',

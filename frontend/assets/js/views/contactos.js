@@ -565,7 +565,7 @@
       ui.clear(root);
       root.appendChild(headCard());
       root.appendChild(h('div', { class: 'ct-detail__grid' },
-        h('div', { class: 'ct-detail__col' }, dataCard(), timelineCard()),
+        h('div', { class: 'ct-detail__col' }, dataCard(), ambassadorCard(), timelineCard()),
         h('div', { class: 'ct-detail__col' }, consentsCard(), dangerCard())));
     }
 
@@ -676,7 +676,7 @@
       row('Celular', c.phone || c.phoneMasked);
       row('Cédula', c.document);
       row('Ciudad', c.city);
-      row('Tipo de crédito', c.creditType);
+      row('Le interesa', c.creditType);
       row('Etiquetas', (c.tags || []).length ? h('span', { class: 'ct-tags' }, c.tags.map(function (t) { return h('span', { class: 'ct-tag', text: t }); })) : null);
       row('Origen', c.originLabel);
       var advisor = c.assignedTo ? c.assignedTo.fullName : h('span', { class: 'text-soft', text: 'Sin asignar' });
@@ -749,6 +749,40 @@
           h('h2', { class: 'card__title', text: 'Historial' }),
           h('p', { class: 'card__sub', text: 'Cambios de etapa y de asesor, del más reciente al más antiguo.' })),
         list);
+    }
+
+    /* Embajador: a quién se lo pasó el bot y qué respondió */
+    function ambassadorCard() {
+      var list = data.ambassadorLeads || [];
+      if (!list.length) return null;
+      var TONE = { atendido: 'ok', solicitud: 'ok', no_contesta: 'warn', no_interesa: 'muted' };
+      var FTONE = { pendiente: 'muted', preguntado: 'info', respondido: 'ok', sin_respuesta: 'danger' };
+      return h('section', { class: 'card', aria: { label: 'Embajador' } },
+        h('div', { class: 'card__head card__head--stack' },
+          h('h2', { class: 'card__title', text: 'Embajador' }),
+          h('p', { class: 'card__sub', text: 'A quién se lo pasó el bot y qué respondió el embajador.' })),
+        h('div', { class: 'stack stack--sm' }, list.map(function (l) {
+          var who = l.ambassador ? l.ambassador.fullName : 'Sin embajador activo';
+          var place = l.nearest && l.requestedCity ? l.requestedCity + ' → agencia ' + l.agency : l.agency;
+          var ups = (l.updates || []).slice().reverse();
+          return h('div', { class: 'emb-up' },
+            h('p', { class: 'emb-up__head' },
+              l.outcome ? ui.badge(l.outcomeLabel, TONE[l.outcome] || 'muted') : ui.badge(l.followupLabel, FTONE[l.followupStatus] || 'muted'),
+              h('span', { class: 'text-strong', text: who }),
+              l.ambassador ? h('span', { class: 'text-soft text-sm', text: l.ambassador.phone }) : null),
+            h('p', { class: 'text-soft text-sm meta-list' },
+              h('span', { text: place }),
+              l.need ? h('span', { text: l.need }) : null,
+              h('span', { title: ui.formatDateTime(l.createdAt), text: 'Pasado ' + ui.relativeTime(l.createdAt) }),
+              h('span', { text: l.statusLabel })),
+            ups.length ? h('ol', { class: 'emb-ups', role: 'list' }, ups.map(function (u) {
+              return h('li', null,
+                h('p', { class: 'text-sm' },
+                  u.outcomeLabel ? h('strong', { text: u.outcomeLabel + (u.comment ? ': ' : '') }) : null,
+                  u.comment ? h('span', { text: u.comment }) : null),
+                h('p', { class: 'text-soft text-xs', title: ui.formatDateTime(u.createdAt), text: ui.relativeTime(u.createdAt) }));
+            })) : null);
+        })));
     }
 
     /* Autorizaciones */
@@ -836,7 +870,7 @@
       var listId = ui.uid('ct-ciudades');
       var name = ui.field({ label: 'Nombre completo', name: 'fullName', maxlength: 120, value: c.fullName || '', autocomplete: 'off' });
       var city = ui.field({ label: 'Ciudad', name: 'city', maxlength: 60, value: c.city || '', optional: true, autocomplete: 'off', attrs: { list: listId } });
-      var credit = ui.field({ label: 'Tipo de crédito', name: 'creditType', type: 'select', options: creditOptions, value: c.creditType || '' });
+      var credit = ui.field({ label: 'Le interesa', name: 'creditType', type: 'select', options: creditOptions, value: c.creditType || '' });
       var tags = ui.chipsInput({ label: 'Etiquetas', values: c.tags || [], max: 10, maxLength: 40, placeholder: 'Ej.: Feria Pasto' });
       var formError = h('div', { class: 'note note--danger', role: 'alert', hidden: true });
 
