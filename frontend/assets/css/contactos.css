@@ -517,3 +517,19 @@ a.ct-head__phone:hover { text-decoration: underline; }
 .ct-review__status.is-empty { display: none; }
 .ct-review__file { display: block; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .ct-review__mode { display: block; }
+
+/* Ayuda «?» junto al título de un campo */
+.field__labelrow { display: flex; align-items: center; gap: 8px; }
+.help-btn {
+  display: inline-grid; place-items: center; flex: none;
+  width: 22px; height: 22px; padding: 0; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); background: var(--card);
+  color: var(--text-soft); font: inherit; font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.help-btn:hover, .help-btn[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+.help-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .help-btn { width: 32px; height: 32px; font-size: 14px; } }
+.field__help {
+  margin: 0; padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--card-alt); color: var(--text); font-size: var(--fs-sm); line-height: 1.45;
+}

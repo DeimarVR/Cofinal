@@ -930,14 +930,47 @@
    * Importar
    * ==================================================================== */
   var MAP_FIELDS = [
-    { key: 'fullName', label: 'Nombre', hint: 'O nombre completo.' },
-    { key: 'lastName', label: 'Apellidos', hint: 'Si vienen aparte, se unen al nombre.' },
-    { key: 'phone', label: 'Celular', hint: 'Obligatorio.' },
-    { key: 'city', label: 'Ciudad' },
-    { key: 'document', label: 'Cédula', hint: 'Se guarda cifrada.' },
-    { key: 'tags', label: 'Etiquetas', hint: 'Lote o grupo. Varias, separadas por coma.' },
-    { key: 'optIn', label: 'Autorización de WhatsApp', hint: 'Sí, X o 1 cuenta como autorizado.' },
+    { key: 'fullName', label: 'Nombre', hint: 'O nombre completo.',
+      help: 'El nombre de la persona. Si el archivo trae los nombres y los apellidos en columnas separadas, elige aquí la de nombres y en «Apellidos» la otra.' },
+    { key: 'lastName', label: 'Apellidos', hint: 'Si vienen aparte, se unen al nombre.',
+      help: 'Solo si los apellidos vienen en otra columna. Se pegan al nombre. Si el nombre ya viene completo en una sola columna, deja «No usar».' },
+    { key: 'phone', label: 'Celular', hint: 'Obligatorio.',
+      help: 'El número de WhatsApp. Puede venir con o sin +57, con espacios o guiones: el sistema lo arregla. Los teléfonos fijos y los números mal escritos se dejan por fuera.' },
+    { key: 'city', label: 'Ciudad',
+      help: 'Sirve para mandar campañas por municipio. Se compara con los municipios de Cofinal sin importar tildes ni mayúsculas. Si el archivo no la trae, deja «No usar».' },
+    { key: 'document', label: 'Cédula', hint: 'Se guarda cifrada.',
+      help: 'Para saber quién es el asociado. Se guarda cifrada y en el panel solo se ven los últimos números.' },
+    { key: 'tags', label: 'Etiquetas', hint: 'Lote o grupo. Varias, separadas por coma.',
+      help: 'Sirven para agrupar a las personas y escoger después a quién le llega una campaña. Elige la columna que diga a qué grupo pertenece cada uno, por ejemplo «CALIDAD DE» (Delegado, Consejo Admin., Junta Vigilancia) o un lote como «Feria Pasto». Cada valor de esa columna queda como una etiqueta.' },
+    { key: 'optIn', label: 'Autorización de WhatsApp', hint: 'Sí, X o 1 cuenta como autorizado.',
+      help: 'La columna que dice si la persona aceptó recibir mensajes de Cofinal por WhatsApp (Sí, X o 1). Solo se usa si arriba elegiste «El archivo trae una columna de autorización». Sin autorización no le llegan las campañas.' },
   ];
+
+  /** Botón «?» junto al título de un campo: muestra u oculta para qué sirve. */
+  function addHelp(wrap, label, text) {
+    var lab = wrap.querySelector('label');
+    if (!lab || !text) return;
+    var note = h('p', { class: 'field__help', hidden: true, text: text });
+    note.id = ui.uid('help');
+    var btn = h('button', {
+      type: 'button',
+      class: 'help-btn',
+      text: '?',
+      title: '¿Para qué sirve?',
+      aria: { label: '¿Para qué sirve ' + label + '?', expanded: 'false', controls: note.id },
+      onClick: function (e) {
+        e.preventDefault();
+        var open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        note.hidden = !open;
+      },
+    });
+    var row = h('div', { class: 'field__labelrow' });
+    wrap.insertBefore(row, lab);
+    row.appendChild(lab);
+    row.appendChild(btn);
+    wrap.insertBefore(note, row.nextSibling);
+  }
   var MODES = [
     {
       value: 'columna',
@@ -1303,6 +1336,7 @@
       var colOptions = [{ value: '', label: 'No usar' }].concat((p.columns || []).map(function (c, i) { return { value: String(i), label: c }; }));
       MAP_FIELDS.forEach(function (fld) {
         var sel = ui.field({ label: fld.label, name: 'map-' + fld.key, type: 'select', options: colOptions, hint: fld.hint });
+        addHelp(sel, fld.label, fld.help);
         sel.input.addEventListener('change', function () {
           var v = sel.input.value === '' ? null : Number(sel.input.value);
           // Una columna sirve para un solo dato: si ya estaba en otro, se libera.
@@ -1459,6 +1493,8 @@
       var omitted = (b.invalid || 0) + (b.duplicated || 0) + (b.suppressed || 0);
       var summary = b.status === 'procesando'
         ? 'Cargando: ' + ui.formatNumber(b.processed || 0) + ' listos'
+        : b.status === 'deshecha'
+          ? 'Deshecha: ' + plural(b.removed || 0, 'contacto borrado', 'contactos borrados') + (b.kept ? ', ' + plural(b.kept, 'se quedó', 'se quedaron') + ' por tener historial' : '')
         : b.status === 'fallida'
           ? (b.error || 'Falló')
           : [plural(b.inserted, 'nuevo', 'nuevos'), plural(b.updated, 'actualizado', 'actualizados'), omitted ? plural(omitted, 'omitido', 'omitidos') : null].filter(Boolean).join(', ');
@@ -1489,11 +1525,38 @@
               h('dt', { text: 'Autorización' }), h('dd', { text: b.optInModeLabel || '—' }),
               b.optInSource ? h('dt', { text: 'Fuente' }) : null, b.optInSource ? h('dd', { text: b.optInSource }) : null),
             b.error ? h('div', { class: 'note note--danger' }, ui.icon('alert'), h('p', { text: b.error })) : null,
+            b.status === 'deshecha' ? h('div', { class: 'note' }, ui.icon('info'), h('p', { text: 'Se deshizo' + (b.undoneBy ? ' por ' + b.undoneBy.fullName : '') + (b.undoneAt ? ' el ' + ui.formatDateTime(b.undoneAt) : '') + ': ' + plural(b.removed || 0, 'contacto borrado', 'contactos borrados') + (b.kept ? '; ' + plural(b.kept, 'se quedó', 'se quedaron') + ' porque ya tenían mensajes o campañas' : '') + '.' })) : null,
             batchLedger(b)),
-          actions: [{ label: 'Cerrar', variant: 'secondary', value: null }],
+          actions: [
+            b.status === 'terminada' && ctx.can('contacts.delete') ? {
+              label: 'Deshacer importación',
+              variant: 'danger',
+              icon: 'trash',
+              onClick: function () { setTimeout(function () { undoBatch(b); }, 0); },
+            } : null,
+            { label: 'Cerrar', variant: 'secondary', value: null },
+          ].filter(Boolean),
         });
       });
       return h('li', null, btn);
+    }
+
+    async function undoBatch(b) {
+      var ok = await ui.confirm({
+        title: '¿Deshacer esta importación?',
+        message: 'Se borran los ' + plural(b.inserted || 0, 'contacto nuevo', 'contactos nuevos') + ' que trajo «' + b.fileName + '», menos los que ya tengan mensajes o campañas. Los que ya existían antes no se tocan. Los números no quedan bloqueados: puedes volver a subir el archivo.',
+        confirmText: 'Sí, deshacer',
+        danger: true,
+        icon: 'trash',
+      });
+      if (!ok) return;
+      try {
+        var res = await api.post('/api/contacts/imports/' + b.id + '/undo', {});
+        ui.toast('Importación deshecha: ' + plural(res.removed || 0, 'contacto borrado', 'contactos borrados') + (res.kept ? ', ' + plural(res.kept, 'se quedó', 'se quedaron') + ' por tener historial' : '') + '.', 'ok');
+        loadRecent(false);
+      } catch (err) {
+        if (!err.handled) ui.toast(err.message || 'No se pudo deshacer.', 'danger');
+      }
     }
 
     async function loadRecent(first) {

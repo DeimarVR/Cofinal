@@ -1078,7 +1078,7 @@
     device: { pendiente: 'Pendiente', aprobado: 'Aprobado', revocado: 'Bloqueado' },
     alert: { info: 'Info', aviso: 'Aviso', critico: 'Crítico' },
     role: { super_admin: 'Super administrador', asesor: 'Asesor' },
-    import: { procesando: 'Procesando', terminada: 'Terminada', fallida: 'Falló' },
+    import: { procesando: 'Procesando', terminada: 'Terminada', fallida: 'Falló', deshecha: 'Deshecha' },
     template: { APPROVED: 'Aprobada', PENDING: 'En revisión', REJECTED: 'Rechazada', PAUSED: 'Pausada', DISABLED: 'Desactivada' },
   };
   var TONES = {
@@ -1089,7 +1089,7 @@
     device: { pendiente: 'warn', aprobado: 'ok', revocado: 'danger' },
     alert: { info: 'info', aviso: 'warn', critico: 'danger' },
     role: { super_admin: 'ink', asesor: 'neutral' },
-    import: { procesando: 'info', terminada: 'ok', fallida: 'danger' },
+    import: { procesando: 'info', terminada: 'ok', fallida: 'danger', deshecha: 'muted' },
     template: { APPROVED: 'ok', PENDING: 'warn', REJECTED: 'danger', PAUSED: 'warn', DISABLED: 'muted' },
   };
 
