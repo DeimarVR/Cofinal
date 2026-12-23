@@ -28,6 +28,7 @@
     { id: 'contactos', label: 'Contactos', icon: 'users', permission: 'contacts.view_own' },
     { id: 'chats', label: 'Chats', icon: 'chat', permission: 'chats.reply' },
     { id: 'campanas', label: 'Campañas', icon: 'megaphone', permission: 'campaigns.view' },
+    { id: 'embajadores', label: 'Embajadores', icon: 'mapPin', permission: 'ambassadors.view' },
     { id: 'historial', label: 'Historial', icon: 'history', permission: 'messages.view_own' },
     { id: 'usuarios', label: 'Usuarios', icon: 'shieldUser', permission: 'users.view' },
     { id: 'configuracion', label: 'Configuración', icon: 'sliders', permission: 'settings.view' },

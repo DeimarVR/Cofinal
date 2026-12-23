@@ -8,7 +8,7 @@
  */
 'use strict';
 
-var VERSION = 'cofinal-v9';
+var VERSION = 'cofinal-v10';
 var SHELL = [
   '/app',
   '/login',
@@ -29,11 +29,13 @@ var SHELL = [
   '/assets/js/views/contactos.js',
   '/assets/js/views/chats.js',
   '/assets/js/views/campanas.js',
+  '/assets/js/views/embajadores.js',
   '/assets/js/views/historial.js',
   '/assets/js/views/simulador.js',
   '/assets/css/contactos.css',
   '/assets/css/chats.css',
   '/assets/css/campanas.css',
+  '/assets/css/embajadores.css',
   '/assets/css/historial.css',
   '/assets/css/simulador.css',
   '/assets/fonts/overpass-latin-400-normal.woff2',

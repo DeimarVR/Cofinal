@@ -24,11 +24,15 @@
     {
       "source": "/app",
       "destination": "/pages/app.html"
+    },
+    {
+      "source": "/solicitud",
+      "destination": "/pages/solicitud.html"
     }
   ],
   "headers": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|solicitud).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -41,6 +45,27 @@
         {
           "key": "Referrer-Policy",
           "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/solicitud",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'self' https://www.cofinal.com.co https://cofinal.com.co; base-uri 'none'; object-src 'none'; form-action 'self'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
         },
         {
           "key": "Cache-Control",
