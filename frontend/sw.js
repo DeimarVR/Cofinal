@@ -8,7 +8,7 @@
  */
 'use strict';
 
-var VERSION = 'cofinal-v11';
+var VERSION = 'cofinal-v12';
 var SHELL = [
   '/app',
   '/login',
