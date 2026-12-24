@@ -37,6 +37,7 @@
     whatsapp: 'Escribió por primera vez al WhatsApp',
     web: 'Llegó desde la página web',
     manual: 'Lo crearon a mano en el panel',
+    redes: 'Llegó de Facebook o Instagram, enviado desde SmartPost',
   };
   var CONSENT_CHANNEL = {
     importacion: 'En una importación',
@@ -760,7 +761,7 @@
       return h('section', { class: 'card', aria: { label: 'Embajador' } },
         h('div', { class: 'card__head card__head--stack' },
           h('h2', { class: 'card__title', text: 'Embajador' }),
-          h('p', { class: 'card__sub', text: 'A quién se lo pasó el bot y qué respondió el embajador.' })),
+          h('p', { class: 'card__sub', text: 'A quién se le pasó el cliente y qué respondió el embajador.' })),
         h('div', { class: 'stack stack--sm' }, list.map(function (l) {
           var who = l.ambassador ? l.ambassador.fullName : 'Sin embajador activo';
           var place = l.nearest && l.requestedCity ? l.requestedCity + ' → agencia ' + l.agency : l.agency;
@@ -772,9 +773,13 @@
               l.ambassador ? h('span', { class: 'text-soft text-sm', text: l.ambassador.phone }) : null),
             h('p', { class: 'text-soft text-sm meta-list' },
               h('span', { text: place }),
+              l.source === 'smartpost' && l.page ? h('span', { text: 'Vino de ' + l.page }) : null,
               l.need ? h('span', { text: l.need }) : null,
               h('span', { title: ui.formatDateTime(l.createdAt), text: 'Pasado ' + ui.relativeTime(l.createdAt) }),
               h('span', { text: l.statusLabel })),
+            l.conversation ? h('details', { class: 'emb-conv text-sm' },
+              h('summary', { text: 'Ver la conversación' }),
+              h('p', { class: 'emb-conv__text', text: l.conversation })) : null,
             ups.length ? h('ol', { class: 'emb-ups', role: 'list' }, ups.map(function (u) {
               return h('li', null,
                 h('p', { class: 'text-sm' },

@@ -72,7 +72,8 @@
       return h('span', null,
         h('span', { class: 'text-strong', text: l.fullName || 'Sin nombre' }),
         h('span', { class: 'cell-sub', text: l.phone }),
-        l.need ? h('span', { class: 'cell-sub', text: 'Le interesa: ' + l.need }) : null);
+        l.need ? h('span', { class: 'cell-sub', text: 'Le interesa: ' + l.need }) : null,
+        l.source === 'smartpost' && l.page ? h('span', { class: 'cell-sub', text: 'Vino de ' + l.page }) : null);
     }
     function placeCell(l) {
       var asked = l.requestedCity || l.agency;
