@@ -8,7 +8,7 @@
  */
 'use strict';
 
-var VERSION = 'cofinal-v13';
+var VERSION = 'cofinal-v14';
 var SHELL = [
   '/app',
   '/login',
@@ -24,6 +24,7 @@ var SHELL = [
   '/assets/js/views/inicio.js',
   '/assets/js/views/usuarios.js',
   '/assets/js/views/configuracion.js',
+  '/assets/js/entrenamiento.js',
   '/assets/js/views/registro.js',
   '/assets/js/views/perfil.js',
   '/assets/js/views/contactos.js',
