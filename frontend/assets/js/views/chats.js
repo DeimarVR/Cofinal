@@ -355,7 +355,8 @@
 
   function qs() {
     var parts = [];
-    if (st && st.scope === 'all') parts.push('ver=todos');
+    if (st && st.scope === 'clients') parts.push('ver=todos');
+    if (st && st.scope === 'ambassadors') parts.push('ver=embajadores');
     if (st && st.unread) parts.push('filtro=sin-leer');
     return parts.length ? '?' + parts.join('&') : '';
   }
@@ -398,9 +399,10 @@
         unread ? h('span', { class: 'count', aria: { hidden: 'true' }, text: unread > 99 ? '99+' : String(unread) }) : null,
         unread ? h('span', { class: 'sr-only', text: plural(unread, 'mensaje sin leer', 'mensajes sin leer') }) : null),
       h('span', { class: 'chat-row__meta' },
-        ui.statusBadge('stage', c.stage, c.stageLabel),
+        // La etapa y el asesor son de clientes: de un embajador interesa su agencia.
+        c.ambassador ? h('span', { class: 'chat-row__owner', text: 'Agencia ' + c.ambassador.agency }) : ui.statusBadge('stage', c.stage, c.stageLabel),
         windowChip(c, true),
-        st.scope === 'all'
+        st.scope === 'clients'
           ? h('span', { class: 'chat-row__owner', text: c.assignedTo ? c.assignedTo.fullName : 'Sin asesor' })
           : null)));
     return h('li', { dataset: { id: c.contactId } }, link);
@@ -429,7 +431,7 @@
         icon: 'checkCircle',
         compact: true,
         title: 'Estás al día',
-        message: st.scope === 'all' ? 'Nadie del equipo tiene chats sin leer.' : 'No tienes chats sin leer. Cuando un cliente te escriba, aparece aquí.',
+        message: st.scope === 'ambassadors' ? 'No hay mensajes de embajadores sin leer.' : st.scope === 'clients' ? 'Nadie del equipo tiene chats sin leer.' : 'No tienes chats sin leer. Cuando un cliente te escriba, aparece aquí.',
         action: { label: 'Ver todos los chats', variant: 'secondary', onClick: function () { setUnread(false); } },
       });
     }
@@ -441,7 +443,15 @@
         message: canAll
           ? 'Ningún contacto está asignado a ti. Mira los chats de todo el equipo.'
           : 'Cuando el bot termine con un cliente y te lo asigne por turno, su conversación aparece aquí.',
-        action: canAll ? { label: 'Ver chats del equipo', variant: 'secondary', onClick: function () { setScope('all'); } } : null,
+        action: canAll ? { label: 'Ver chats del equipo', variant: 'secondary', onClick: function () { setScope('clients'); } } : null,
+      });
+    }
+    if (st.scope === 'ambassadors') {
+      return ui.empty({
+        icon: 'mapPin',
+        compact: true,
+        title: 'Todavía no hay chats con embajadores',
+        message: 'Cuando el bot le avise a un embajador de un cliente, su conversación aparece aquí.',
       });
     }
     return ui.empty({
@@ -480,7 +490,11 @@
     }
     try {
       var data = await api.get('/api/chats', {
-        query: { scope: my.scope, unread: my.unread ? 'true' : '', limit: limit, cursor: o.more ? my.nextCursor : '' },
+        query: {
+          scope: my.scope === 'mine' ? 'mine' : 'all',
+          kind: my.scope === 'mine' ? '' : my.scope,
+          unread: my.unread ? 'true' : '', limit: limit, cursor: o.more ? my.nextCursor : '',
+        },
         signal: my.ctx.signal,
       });
       if (st !== my || !my.ctx.isActive() || key !== my.scope + (my.unread ? ':u' : '')) return;
@@ -642,11 +656,13 @@
         h('p', { class: 'thread-head__sub meta-list meta-list--wrap' },
           phone ? h('span', { class: 'num', text: phone }) : null,
           c.city ? h('span', { text: c.city }) : null,
-          st.scope === 'all' || (c.assignedTo && c.assignedTo.id !== st.ctx.user.id)
+          c.ambassador
+            ? h('span', { text: 'Embajador, agencia ' + c.ambassador.agency })
+            : st.scope !== 'mine' || (c.assignedTo && c.assignedTo.id !== st.ctx.user.id)
             ? h('span', { text: c.assignedTo ? 'Asesor: ' + c.assignedTo.fullName : 'Sin asesor' })
             : null))));
     head.appendChild(h('div', { class: 'thread-head__end' },
-      ui.statusBadge('stage', c.stage, c.stageLabel),
+      c.ambassador ? null : ui.statusBadge('stage', c.stage, c.stageLabel),
       windowChip(c, true),
       ui.button('Ver contacto', { icon: 'user', variant: 'secondary', size: 'sm', href: '#/contactos/' + t.id, className: 'thread-head__contact' })));
   }
@@ -1039,7 +1055,7 @@
     var q = params.query || {};
     st = {
       ctx: ctx,
-      scope: canAll && q.ver === 'todos' ? 'all' : 'mine',
+      scope: canAll && q.ver === 'embajadores' ? 'ambassadors' : canAll && q.ver === 'todos' ? 'clients' : 'mine',
       unread: q.filtro === 'sin-leer',
       items: [],
       nextCursor: null,
@@ -1055,7 +1071,7 @@
       st.scopeControl = ui.segmented({
         label: 'Qué chats ver',
         name: 'chat-scope',
-        options: [{ value: 'mine', label: 'Mis chats' }, { value: 'all', label: 'Todos' }],
+        options: [{ value: 'mine', label: 'Mis chats' }, { value: 'clients', label: 'Clientes' }, { value: 'ambassadors', label: 'Embajadores' }],
         value: st.scope,
         onChange: function (v) { setScope(v); },
       });
