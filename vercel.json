@@ -10,6 +10,11 @@
       "source": "/",
       "destination": "/app",
       "permanent": false
+    },
+    {
+      "source": "/datos",
+      "destination": "https://www.cofinal.com.co/Documentos/RESUMEN_Pol%C3%ADticaTratamientoDatosPersonales.pdf",
+      "permanent": false
     }
   ],
   "rewrites": [
