@@ -25,6 +25,7 @@
     embajador: 'nombre del embajador que va a contactar al cliente',
     agencia: 'agencia del embajador',
     numero: 'celular del embajador',
+    apertura: 'cuándo vuelve a abrir la agencia, como «mañana a las 8:00 a. m.»',
   };
   // Orden y explicación de cada texto del bot.
   var BOT_TEXTS = [
@@ -38,6 +39,8 @@
     { key: 'asignado', label: 'Cuando se asigna un asesor', when: 'Al terminar, solo si no hay embajadores cargados.' },
     { key: 'sin_asesor', label: 'Cuando no hay asesor disponible', when: 'Al terminar, si nadie está recibiendo leads.' },
     { key: 'fuera_de_horario', label: 'Fuera del horario de atención', when: 'Se agrega al final si escriben fuera del horario. {horario} se reemplaza por los días y horas de «Horario de atención».' },
+    { key: 'agencia_cerrada', label: 'Si la agencia del cliente está cerrada', when: 'Se agrega al final, según el horario de esa agencia.' },
+    { key: 'pregunta_sin_respuesta', label: 'Cuando preguntan algo que el bot no sabe', when: 'Después sigue con la pregunta que iba.' },
     { key: 'no_por_ahora', label: 'Cuando responde «No por ahora»', when: 'Botón de la plantilla de campaña.' },
     { key: 'baja', label: 'Cuando pide no recibir más mensajes', when: 'Botón «No recibir más» o frases como «no me escriban».' },
     { key: 'boton_lista', label: 'Texto del botón de opciones', when: 'El botón que abre las listas de ciudades y créditos.', max: 20 },
@@ -235,6 +238,8 @@
           return { business_hours: { days: days, from: f, to: t } };
         },
       }));
+
+      entrenamiento.cards({ values: values, canEdit: canEdit, sectionCard: sectionCard }).forEach(function (c) { host.appendChild(c); });
 
       /* Opciones del bot */
       var cities = ui.chipsInput({ label: 'Ciudades', placeholder: 'Nueva ciudad', values: values.bot_cities || [], max: 10, maxLength: 24, disabled: !canEdit, hint: 'Máximo 10 opciones de hasta 24 caracteres (límite de WhatsApp).' });
