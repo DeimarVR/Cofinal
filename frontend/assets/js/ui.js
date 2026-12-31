@@ -2,7 +2,6 @@
  * Cofinal · ui.js
  * Componentes compartidos del panel. Expone window.ui.
  * Nunca usa innerHTML: todo se construye con nodos y textContent.
- * Firmas, ejemplos y reglas en docs/FRONTEND.md.
  *
  * Se carga en el <head> (sin defer) para aplicar el tema antes de pintar;
  * no toca document.body hasta que se llama una función.

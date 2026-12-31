@@ -1,7 +1,7 @@
 /* ==========================================================================
    Cofinal · components.css
    Componentes compartidos. Cada bloque corresponde a una función de ui.js
-   (ver docs/FRONTEND.md). Clases con BEM ligero: .bloque, .bloque__parte,
+   Clases con BEM ligero: .bloque, .bloque__parte,
    .bloque--variante. Estados con .is-*.
    ========================================================================== */
 
