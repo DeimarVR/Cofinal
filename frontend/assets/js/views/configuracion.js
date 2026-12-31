@@ -93,6 +93,84 @@
     return ui.field(Object.assign({ type: 'number', inputmode: 'numeric', step: 1 }, o));
   }
 
+  /** Zonas que reciben clientes. Solo la ve la cuenta de desarrollo. */
+  function zonesCard(agencies) {
+    var fold = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+    var host = h('ul', { class: 'ent-list', role: 'list' });
+    var summary = h('p', { class: 'text-strong', aria: { live: 'polite' } });
+    var only = h('select', { class: 'input', aria: { label: 'Zona que queda habilitada' } });
+    var allBtn = ui.button('Habilitar todas', { variant: 'primary', icon: 'check' });
+    var noneBtn = ui.button('Deshabilitar todas', { variant: 'secondary' });
+    var onlyBtn = ui.button('Dejar solo esta', { variant: 'secondary' });
+    var controls = h('div', { class: 'stack', hidden: true },
+      h('div', { class: 'cluster' }, allBtn, noneBtn),
+      h('div', { class: 'cluster zone-only' }, only, onlyBtn));
+
+    async function change(body, message) {
+      paint((await api.put('/api/ambassadors/zones', body)).items);
+      ui.toast(message, 'ok');
+    }
+    function ask(btn, title, message, body, done) {
+      btn.addEventListener('click', async function () {
+        var b = typeof body === 'function' ? body() : body;
+        var ok = await ui.confirm({ title: title(b), message: message, confirmText: 'Sí, cambiar' });
+        if (ok) ui.withBusy(btn, function () { return change(b, done); });
+      });
+    }
+    ask(allBtn, function () { return '¿Habilitar todas las zonas?'; }, 'Cada cliente nuevo le llega al embajador de su municipio, desde este momento.', { all: true }, 'Todas las zonas quedaron habilitadas.');
+    ask(noneBtn, function () { return '¿Deshabilitar todas las zonas?'; }, 'Ningún embajador recibe clientes nuevos. Los que escriban quedan en Embajadores como «Sin embajador».', { all: false }, 'Ninguna zona recibe clientes.');
+    ask(onlyBtn, function (b) { return '¿Dejar solo ' + b.only + '?'; }, 'Todos los clientes nuevos, de cualquier municipio, les llegan por turnos a los embajadores de esa zona.', function () { return { only: only.value }; }, 'Quedó habilitada solo esa zona.');
+
+    function row(z) {
+      var t = ui.toggle({ label: z.agency, hint: null, checked: z.enabled });
+      t.input.addEventListener('change', async function () {
+        var want = t.input.checked;
+        t.input.disabled = true;
+        try {
+          await change({ agency: z.agency, enabled: want }, z.agency + (want ? ' quedó habilitada.' : ' quedó deshabilitada.'));
+        } catch (err) {
+          t.input.checked = !want;
+          t.input.disabled = false;
+          ui.showError(err);
+        }
+      });
+      var info = agencies.filter(function (a) { return fold(a.city) === fold(z.agency); });
+      var lines = [z.active ? ui.formatNumber(z.active) + (z.active === 1 ? ' embajador' : ' embajadores') : 'Sin embajadores: sus clientes pasan a la zona habilitada más cercana'];
+      info.forEach(function (a) { lines.push((info.length > 1 ? a.name + ': ' : '') + entrenamiento.weekText(a).join('; ')); });
+      return h('li', { class: 'ent-item' }, h('div', { class: 'ent-item__text' }, t,
+        lines.map(function (l) { return h('p', { class: 'text-soft text-sm', text: l }); })));
+    }
+    function paint(items) {
+      var on = items.filter(function (z) { return z.enabled; });
+      summary.textContent = on.length === items.length ? 'Todas las zonas están habilitadas.'
+        : !on.length ? 'Ninguna zona está habilitada.'
+        : on.length === 1 ? 'Solo está habilitada ' + on[0].agency + '.'
+        : ui.formatNumber(on.length) + ' de ' + ui.formatNumber(items.length) + ' zonas habilitadas.';
+      var chosen = only.value || 'Pasto';
+      ui.clear(only);
+      items.filter(function (z) { return z.active; }).forEach(function (z) { only.appendChild(h('option', { value: z.agency, text: z.agency, selected: z.agency === chosen })); });
+      onlyBtn.disabled = !only.options.length;
+      ui.clear(host);
+      items.forEach(function (z) { host.appendChild(row(z)); });
+      controls.hidden = false;
+    }
+    async function load() {
+      try {
+        paint((await api.get('/api/ambassadors/zones')).items);
+      } catch (err) {
+        ui.clear(host);
+        host.appendChild(h('li', null, ui.errorState(err, load)));
+      }
+    }
+    load();
+    return sectionCard({
+      title: 'Zonas de embajadores',
+      sub: 'Qué zonas reciben clientes nuevos. Esta parte solo la ve la cuenta de desarrollo. El horario de cada zona se cambia abajo, en «Agencias y horarios».',
+      badge: ui.badge('Desarrollo', 'info'),
+      body: [summary, controls, h('div', { class: 'ent-scroll zones', tabindex: '0', role: 'region', aria: { label: 'Zonas de embajadores' } }, host)],
+    });
+  }
+
   function render(container, params, ctx) {
     var canEdit = ctx.can('settings.manage');
     var host = h('div', { class: 'settings' });
@@ -239,6 +317,7 @@
         },
       }));
 
+      if (ctx.user.isDeveloper) host.appendChild(zonesCard(values.agency_info || []));
       entrenamiento.cards({ values: values, canEdit: canEdit, sectionCard: sectionCard }).forEach(function (c) { host.appendChild(c); });
 
       /* Opciones del bot */

@@ -237,5 +237,5 @@
     ];
   }
 
-  window.entrenamiento = { cards: cards };
+  window.entrenamiento = { cards: cards, weekText: weekText };
 })();
