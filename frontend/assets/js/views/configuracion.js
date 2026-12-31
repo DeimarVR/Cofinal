@@ -328,7 +328,7 @@
         sub: 'Lo que el bot ofrece en las listas.',
         canEdit: canEdit,
         body: [
-          h('div', { class: 'note note--warn' }, ui.icon('alert'), h('p', { text: 'Estas opciones son de ejemplo. Cofinal debe confirmar las ciudades y los tipos de crédito reales antes de usar el bot con clientes.' })),
+          h('div', { class: 'note note--warn' }, ui.icon('alert'), h('p', { text: 'Estas opciones son de ejemplo. COFINAL debe confirmar las ciudades y los tipos de crédito reales antes de usar el bot con clientes.' })),
           cities,
           credits,
         ],

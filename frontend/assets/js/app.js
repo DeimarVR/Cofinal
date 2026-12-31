@@ -227,8 +227,8 @@
 
   /* ---- Encabezado ---------------------------------------------------------- */
   function setTitle(text) {
-    els.title.textContent = text || 'Cofinal';
-    document.title = (text ? text + ' · ' : '') + 'Cofinal';
+    els.title.textContent = text || 'COFINAL';
+    document.title = (text ? text + ' · ' : '') + 'COFINAL';
   }
   function setBack(href) {
     if (href) {
@@ -504,10 +504,10 @@
     var gate = els.gate;
     ui.clear(gate);
     gate.hidden = false;
-    document.title = 'Cambia tu contraseña · Cofinal';
+    document.title = 'Cambia tu contraseña · COFINAL';
     var formHost = h('div');
     gate.appendChild(h('main', { class: 'gate', id: 'main', tabindex: '-1' },
-      h('div', { class: 'brand' }, h('img', { class: 'brand__logo', src: '/assets/img/logo-cofinal.png', alt: 'Cofinal', width: 180, height: 43 }), h('span', { class: 'brand__sub', text: 'Plataforma WhatsApp' })),
+      h('div', { class: 'brand' }, h('img', { class: 'brand__logo', src: '/assets/img/logo-cofinal.png', alt: 'COFINAL', width: 180, height: 43 }), h('span', { class: 'brand__sub', text: 'Plataforma WhatsApp' })),
       h('section', { class: 'card gate__card stack', aria: { labelledby: 'gate-title' } },
         h('div', { class: 'stack stack--sm' },
           h('h1', { id: 'gate-title', text: 'Cambia tu contraseña' }),

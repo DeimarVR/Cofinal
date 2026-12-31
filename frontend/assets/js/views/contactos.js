@@ -181,7 +181,7 @@
     ctx.setActions(actions);
 
     container.appendChild(h('p', { class: 'view__intro', text: all
-      ? 'Todos los clientes de Cofinal: la base importada, los que llegan por WhatsApp y los que creas a mano.'
+      ? 'Todos los clientes de COFINAL: la base importada, los que llegan por WhatsApp y los que creas a mano.'
       : 'Los clientes que te asignaron. Ábrelos para cambiar su etapa o seguir la conversación.' }));
 
     /* Filtros */
@@ -802,7 +802,7 @@
           icon: 'shield',
           compact: true,
           title: 'Sin autorizaciones registradas',
-          message: 'Mientras no autorice, no recibe campañas por WhatsApp. Si escribe al WhatsApp de Cofinal, el bot le pide la autorización.',
+          message: 'Mientras no autorice, no recibe campañas por WhatsApp. Si escribe al WhatsApp de COFINAL, el bot le pide la autorización.',
         }));
       } else {
         body.push(h('ul', { class: 'ct-consents', role: 'list' }, list.map(function (k) {
@@ -975,13 +975,13 @@
     { key: 'phone', label: 'Celular', hint: 'Obligatorio.',
       help: 'El número de WhatsApp. Puede venir con o sin +57, con espacios o guiones: el sistema lo arregla. Los teléfonos fijos y los números mal escritos se dejan por fuera.' },
     { key: 'city', label: 'Ciudad',
-      help: 'Sirve para mandar campañas por municipio. Se compara con los municipios de Cofinal sin importar tildes ni mayúsculas. Si el archivo no la trae, deja «No usar».' },
+      help: 'Sirve para mandar campañas por municipio. Se compara con los municipios de COFINAL sin importar tildes ni mayúsculas. Si el archivo no la trae, deja «No usar».' },
     { key: 'document', label: 'Cédula', hint: 'Se guarda cifrada.',
       help: 'Para saber quién es el asociado. Se guarda cifrada y en el panel solo se ven los últimos números.' },
     { key: 'tags', label: 'Etiquetas', hint: 'Lote o grupo. Varias, separadas por coma.',
       help: 'Sirven para agrupar a las personas y escoger después a quién le llega una campaña. Elige la columna que diga a qué grupo pertenece cada uno, por ejemplo «CALIDAD DE» (Delegado, Consejo Admin., Junta Vigilancia) o un lote como «Feria Pasto». Cada valor de esa columna queda como una etiqueta.' },
     { key: 'optIn', label: 'Autorización de WhatsApp', hint: 'Sí, X o 1 cuenta como autorizado.',
-      help: 'La columna que dice si la persona aceptó recibir mensajes de Cofinal por WhatsApp (Sí, X o 1). Solo se usa si arriba elegiste «El archivo trae una columna de autorización». Sin autorización no le llegan las campañas.' },
+      help: 'La columna que dice si la persona aceptó recibir mensajes de COFINAL por WhatsApp (Sí, X o 1). Solo se usa si arriba elegiste «El archivo trae una columna de autorización». Sin autorización no le llegan las campañas.' },
   ];
 
   /** Botón «?» junto al título de un campo: muestra u oculta para qué sirve. */
@@ -1018,7 +1018,7 @@
     {
       value: 'todos',
       title: 'Todos autorizaron',
-      text: 'Elígelo solo si cada persona firmó o aceptó recibir mensajes de Cofinal por WhatsApp. Debes decir dónde lo autorizaron.',
+      text: 'Elígelo solo si cada persona firmó o aceptó recibir mensajes de COFINAL por WhatsApp. Debes decir dónde lo autorizaron.',
     },
     {
       value: 'ninguno',

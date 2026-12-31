@@ -266,7 +266,7 @@
       cofinalWa.daySeparator(msg.createdAt),
       cofinalWa.bubble(msg, { side: function () { return 'left'; }, media: media, noTags: true, showStatus: function () { return false; } }));
     return cofinalWa.phoneFrame({
-      title: 'Cofinal',
+      title: 'COFINAL',
       subtitle: 'Cuenta de empresa',
       body: list,
       className: 'wa-phone--preview',
@@ -993,7 +993,7 @@
     var audError = h('p', { class: 'field__error', hidden: true });
     var cityChips = filterOpts.places ? placePicker({
       label: 'Municipios',
-      hint: 'Los municipios donde Cofinal tiene agencia. El número es cuántos contactos hay en cada uno.',
+      hint: 'Los municipios donde COFINAL tiene agencia. El número es cuántos contactos hay en cada uno.',
       places: filterOpts.places,
       otherCities: filterOpts.otherCities,
       selected: s.filters.cities,

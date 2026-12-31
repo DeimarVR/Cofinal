@@ -186,7 +186,7 @@
     });
 
     render([
-      head('Entra a Cofinal', 'Usa el correo y la contraseña que te dio gerencia.'),
+      head('Entra a COFINAL', 'Usa el correo y la contraseña que te dio gerencia.'),
       message ? note(message.kind, message.text) : null,
       form,
     ]);
@@ -223,14 +223,14 @@
         h('p', { class: 'setup__text', text: 'En tu celular, desde la tienda de aplicaciones. Cualquiera de estas sirve:' }),
         h('div', { class: 'apps' }, ui.badge('Google Authenticator', 'info', { dot: false }), ui.badge('Microsoft Authenticator', 'info', { dot: false })))),
       h('li', { class: 'setup__item' }, h('div', { class: 'setup__body' },
-        h('p', { class: 'setup__title', text: 'Agrega tu cuenta de Cofinal' }),
+        h('p', { class: 'setup__title', text: 'Agrega tu cuenta de COFINAL' }),
         h('p', { class: 'setup__text', text: 'En la aplicación toca «+» y escanea este código. Si estás en el mismo celular, usa el botón o escribe la clave.' }),
-        data.qr ? h('div', { class: 'qr' }, h('img', { src: data.qr, alt: 'Código QR para agregar Cofinal a tu aplicación de autenticación', width: '188', height: '188' })) : null,
+        data.qr ? h('div', { class: 'qr' }, h('img', { src: data.qr, alt: 'Código QR para agregar COFINAL a tu aplicación de autenticación', width: '188', height: '188' })) : null,
         openApp,
         h('details', { class: 'manual' },
           h('summary', null, ui.icon('key'), h('span', { text: '¿No puedes escanear? Escribe la clave' })),
           h('div', { class: 'stack stack--sm' },
-            h('p', { class: 'text-soft', text: 'En la aplicación elige «Ingresar una clave de configuración». Nombre de la cuenta: Cofinal. Tipo: basada en el tiempo.' }),
+            h('p', { class: 'text-soft', text: 'En la aplicación elige «Ingresar una clave de configuración». Nombre de la cuenta: COFINAL. Tipo: basada en el tiempo.' }),
             ui.secretBox(grouped, { copyValue: String(data.secret || '').replace(/\s/g, ''), copyLabel: 'Copiar clave', label: 'Clave para la aplicación' }))))),
       h('li', { class: 'setup__item' }, h('div', { class: 'setup__body' },
         h('p', { class: 'setup__title', text: 'Escribe el código que aparece' }),
@@ -255,7 +255,7 @@
     var form = h('form', { novalidate: true }, code, errors, submit);
     form.addEventListener('submit', function (e) { e.preventDefault(); verify(code, submit, errors); });
     render([
-      head('Escribe tu código', 'Abre tu aplicación de autenticación (Google o Microsoft Authenticator) y escribe el código de 6 dígitos de Cofinal.'),
+      head('Escribe tu código', 'Abre tu aplicación de autenticación (Google o Microsoft Authenticator) y escribe el código de 6 dígitos de COFINAL.'),
       message ? note(message.kind, message.text) : null,
       form,
       h('p', { class: 'text-soft text-sm', text: '¿Cambiaste de celular o borraste la aplicación? Pídele a gerencia que reinicie tu verificación en dos pasos.' }),

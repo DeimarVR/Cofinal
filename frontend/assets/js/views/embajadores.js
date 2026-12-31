@@ -200,7 +200,7 @@
     function agencyCell(a) {
       return h('span', null,
         h('span', { text: a.agency }),
-        h('span', { class: 'cell-sub', text: a.knownAgency ? a.department : 'No está en la lista de agencias de Cofinal' }));
+        h('span', { class: 'cell-sub', text: a.knownAgency ? a.department : 'No está en la lista de agencias de COFINAL' }));
     }
     function clientsCell(a) {
       var n = a.leadsTotal || 0;
@@ -406,7 +406,7 @@
       }
       if (r.unknownAgencies && r.unknownAgencies.length) {
         lines.push(h('div', { class: 'note note--plain' }, ui.icon('info'),
-          h('p', { text: 'Estas agencias no están en la lista de municipios de Cofinal; revisa que estén bien escritas: ' + r.unknownAgencies.join(', ') + '.' })));
+          h('p', { text: 'Estas agencias no están en la lista de municipios de COFINAL; revisa que estén bien escritas: ' + r.unknownAgencies.join(', ') + '.' })));
       }
       ui.modal({
         title: 'Embajadores cargados',
