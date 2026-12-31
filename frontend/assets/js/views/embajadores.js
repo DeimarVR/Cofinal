@@ -21,7 +21,7 @@
     if (!waiting.length) return null;
     var parts = waiting.map(function (t) {
       var st = t.status === 'PENDING' ? 'en revisión' : t.status === 'REJECTED' ? 'rechazada' : t.status ? t.status : 'sin crear';
-      return (TEMPLATE_WHAT[t.name] || t.name) + ' («' + t.name + '», ' + st + ')';
+      return (TEMPLATE_WHAT[t.name.replace(/_2$/, '')] || t.name) + ' («' + t.name + '», ' + st + ')';
     });
     return h('div', { class: 'note note--warn', role: 'note' }, ui.icon('clock'),
       h('p', null, h('strong', { text: 'Meta aún no aprueba ' + (waiting.length === 1 ? 'una plantilla' : 'las plantillas') + ' de los embajadores: ' }),
