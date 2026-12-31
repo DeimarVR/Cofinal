@@ -772,7 +772,7 @@
               l.ambassador ? h('span', { class: 'text-soft text-sm', text: l.ambassador.phone }) : null),
             h('p', { class: 'text-soft text-sm meta-list' },
               h('span', { text: place }),
-              l.source === 'smartpost' && l.page ? h('span', { text: 'Vino de ' + l.page }) : null,
+              l.page && (l.source === 'smartpost' || l.source === 'web') ? h('span', { text: 'Vino de ' + l.page }) : null,
               l.need ? h('span', { text: l.need }) : null,
               h('span', { title: ui.formatDateTime(l.createdAt), text: 'Pasado ' + ui.relativeTime(l.createdAt) }),
               h('span', { text: l.statusLabel })),
