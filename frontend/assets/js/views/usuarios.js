@@ -84,6 +84,7 @@
     function statusCell(u) {
       return h('span', { class: 'cluster' },
         u.isActive ? ui.badge('Activo', 'ok') : ui.badge('Inactivo', 'muted'),
+        u.isDeveloper ? ui.badge('Desarrollo', 'info') : null,
         u.mustChangePassword ? ui.badge('Clave temporal', 'warn') : null);
     }
 
@@ -273,6 +274,8 @@
     }
 
     /* Acciones */
+    function hasDeveloper() { return users.some(function (x) { return x.isDeveloper && x.isActive; }); }
+
     function openActions(u) {
       var self = Number(u.id) === Number(me.id);
       var path = '/api/admin/users/' + encodeURIComponent(u.id);
@@ -281,6 +284,27 @@
         message: u.email,
         actions: [
           { label: 'Editar', icon: 'edit', onClick: function () { openEdit(u); } },
+          {
+            label: u.isDeveloper ? 'Quitar marca de desarrollo' : 'Marcar como cuenta de desarrollo',
+            hint: 'La cuenta que maneja las zonas de los embajadores.',
+            icon: 'sliders',
+            // La primera se marca a sí misma; después solo una cuenta ya marcada decide.
+            hidden: u.role !== 'super_admin' || u.isDeveloper === undefined || !(me.isDeveloper || (self && !hasDeveloper())),
+            onClick: async function () {
+              var done = await ui.askCode({
+                title: u.isDeveloper ? 'Quitar la marca de desarrollo' : 'Marcar como cuenta de desarrollo',
+                message: u.isDeveloper
+                  ? u.fullName + ' dejará de manejar las zonas en Configuración.'
+                  : u.fullName + ' podrá habilitar y deshabilitar las zonas en Configuración. Los demás administradores no verán esa parte.',
+                confirmText: u.isDeveloper ? 'Quitar marca' : 'Marcar',
+                onSubmit: function (code) { return api.post(path + '/developer', { enabled: !u.isDeveloper, code: code }); },
+              });
+              if (!done) return;
+              if (self) me.isDeveloper = !u.isDeveloper;
+              ui.toast('Listo.', 'ok');
+              load();
+            },
+          },
           {
             label: 'Restablecer contraseña',
             hint: 'Crea una temporal nueva y cierra sus sesiones.',

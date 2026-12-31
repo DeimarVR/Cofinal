@@ -210,8 +210,16 @@
         h('span', { class: 'cell-sub', text: ui.formatNumber(a.leads30 || 0) + ' en los últimos 30 días' }));
     }
     function statusCell(a) {
+      var state = stateToggle(a);
+      var note = a.isActive && a.zoneEnabled === false ? 'Zona deshabilitada'
+        : a.confirmedAt ? 'Celular confirmado'
+        : a.welcomeFailed ? 'No le llegó la confirmación'
+        : a.welcomeAt ? 'Falta que confirme' : '';
+      return note ? h('span', null, state, h('span', { class: 'cell-sub', text: note })) : state;
+    }
+    function stateToggle(a) {
       if (!canManage) return a.isActive ? ui.badge('Recibe', 'ok') : ui.badge('Pausado', 'muted');
-      var t = ui.toggle({ label: a.isActive ? 'Recibe' : 'Pausado', checked: a.isActive });
+      var t = ui.toggle({ label: !a.isActive ? 'Pausado' : a.zoneEnabled === false ? 'En espera' : 'Recibe', checked: a.isActive });
       t.input.addEventListener('change', async function () {
         var want = t.input.checked;
         t.input.disabled = true;
@@ -255,7 +263,7 @@
     function paint() {
       var agencies = {};
       var active = 0;
-      items.forEach(function (a) { agencies[a.agency] = true; if (a.isActive) active += 1; });
+      items.forEach(function (a) { agencies[a.agency] = true; if (a.isActive && a.zoneEnabled !== false) active += 1; });
       summary.textContent = items.length
         ? plural(items.length, 'embajador', 'embajadores') + ' en ' + plural(Object.keys(agencies).length, 'agencia', 'agencias')
           + '; ' + plural(active, 'recibe', 'reciben') + ' clientes. Dentro de cada agencia les llegan por turnos.'
@@ -337,6 +345,23 @@
       });
     }
 
+    async function confirmPhones() {
+      var waiting = items.filter(function (a) { return a.isActive && !a.confirmedAt; }).length;
+      if (!waiting) { ui.toast('No hay celulares por confirmar.', 'ok'); return; }
+      var ok = await ui.confirm({
+        title: '¿Mandar el mensaje de confirmación?',
+        message: 'Les llega un WhatsApp a ' + plural(waiting, 'embajador que falta', 'embajadores que faltan') + ' por confirmar su celular. No se repite a quien ya se le mandó hoy.',
+        confirmText: 'Enviar',
+        icon: 'send',
+      });
+      if (!ok) return;
+      try {
+        var r = await api.post('/api/ambassadors/welcome', {});
+        ui.toast(plural(r.sent, 'mensaje enviado', 'mensajes enviados') + (r.failed ? '; ' + plural(r.failed, 'falló', 'fallaron') : '') + '.', r.failed ? 'warn' : 'ok');
+        load();
+      } catch (err) { ui.showError(err); }
+    }
+
     function openActions(a) {
       ui.actionSheet({
         title: a.fullName,
@@ -372,6 +397,7 @@
         h('p', null, h('strong', { text: plural(r.created, 'embajador nuevo', 'embajadores nuevos') }),
           ' y ' + plural(r.updated, 'actualizado', 'actualizados') + ', en ' + plural(r.agencies, 'agencia', 'agencias') + '.'),
       ];
+      if (r.keptDisabled) lines.push(h('div', { class: 'note note--plain' }, ui.icon('info'), h('p', { text: 'Sus zonas quedaron deshabilitadas: todavía no les llegan clientes.' })));
       if (r.invalidCount) {
         lines.push(h('div', { class: 'note note--warn' }, ui.icon('alert'),
           h('div', null,
@@ -394,12 +420,14 @@
     function openImport() {
       var input = h('input', { type: 'file', accept: '.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv', class: 'emb-file' });
       var err = h('p', { class: 'field__error', hidden: true, role: 'alert' });
+      var hold = ui.toggle({ label: 'Cargar sin habilitar todavía', checked: true });
       ui.modal({
         title: 'Cargar embajadores desde Excel',
         icon: 'upload',
         content: h('div', { class: 'stack' },
           h('p', { class: 'text-soft', text: 'Sirve el mismo Excel de los celulares corporativos: buscamos en todas sus hojas las columnas de celular, responsable (o nombre) y agencia. Si un celular ya está, se actualiza su nombre y su agencia.' }),
           h('label', { class: 'field' }, h('span', { class: 'field__label', text: 'Archivo .xlsx o .csv' }), input),
+          h('div', null, hold, h('p', { class: 'field__hint', text: 'Quedan en la lista, pero no les llega ningún cliente hasta que se habilite su zona en Configuración.' })),
           err),
         actions: [
           { label: 'Cancelar', variant: 'secondary', value: null },
@@ -412,6 +440,7 @@
               var file = input.files && input.files[0];
               if (!file) { err.textContent = 'Elige el archivo.'; err.hidden = false; return false; }
               var fd = new FormData();
+              fd.append('keepDisabled', String(hold.input.checked));
               fd.append('file', file, file.name);
               var res;
               try {
@@ -429,7 +458,7 @@
       });
     }
 
-    return { load: load, openCreate: openCreate, openImport: openImport };
+    return { load: load, openCreate: openCreate, openImport: openImport, confirmPhones: confirmPhones };
   }
 
   function render(container, params, ctx) {
@@ -447,6 +476,8 @@
 
     var canManage = ctx.can('ambassadors.manage');
     var importBtn = canManage ? ui.button('Cargar Excel', { variant: 'secondary', icon: 'upload' }) : null;
+    var confirmBtn = canManage ? ui.button('Confirmar celulares', { variant: 'secondary', icon: 'send' }) : null;
+    if (confirmBtn) confirmBtn.addEventListener('click', function () { ui.withBusy(confirmBtn, ambCtl.confirmPhones); });
     var addBtn = canManage ? ui.button('Agregar embajador', { variant: 'primary', icon: 'userPlus' }) : null;
     var refreshBtn = ui.button('Actualizar', { variant: 'secondary', icon: 'refresh', iconOnly: true });
     if (importBtn) importBtn.addEventListener('click', ambCtl.openImport);
@@ -465,7 +496,7 @@
       leadsPane.hidden = id !== 'clientes';
       ambPane.hidden = id !== 'embajadores';
       panel.setAttribute('aria-labelledby', 'tab-' + id);
-      ctx.setActions(id === 'embajadores' ? [refreshBtn, importBtn, addBtn] : [refreshBtn]);
+      ctx.setActions(id === 'embajadores' ? [refreshBtn, confirmBtn, importBtn, addBtn] : [refreshBtn]);
       if (!loaded[id]) {
         loaded[id] = true;
         if (id === 'clientes') leadsCtl.load();

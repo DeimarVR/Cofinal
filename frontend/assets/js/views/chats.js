@@ -750,9 +750,12 @@
           h('p', { class: 'composer-closed__title', text: w.everOpened ? 'La ventana de 24 horas se cerró' : first + ' todavía no ha escrito' }),
           h('p', {
             text: when + 'WhatsApp solo deja responder dentro de las 24 horas siguientes al último mensaje del cliente. '
-              + 'Podrás contestar apenas ' + first + ' escriba o toque un botón de una campaña. '
-              + 'Enviar plantillas desde el chat llega en una próxima versión.',
-          }))));
+              + 'Podrás contestar apenas ' + first + ' escriba o toque un botón.',
+          }),
+          c.ambassador ? null : ui.button('Enviar un mensaje de servicio', { icon: 'send', variant: 'secondary', size: 'sm', onClick: function (e) {
+            var btn = e.currentTarget;
+            ui.withBusy(btn, function () { return openService(t); });
+          } }))));
       return;
     }
     var coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -796,6 +799,63 @@
     foot.appendChild(form);
     t.els.composer = ta;
     grow();
+  }
+
+  /** Mensajes ya aprobados por Meta: los únicos que salen con la ventana cerrada. */
+  async function openService(t) {
+    var url = '/api/chats/' + t.id + '/service-messages';
+    var data = await api.get(url);
+    if (!st || st.thread !== t) return;
+    if (!data.items.length) {
+      ui.toast('No hay mensajes para este cliente: aún no tiene una solicitud o pidió no recibir más.', 'warn');
+      return;
+    }
+    var first = data.items.filter(function (m) { return m.ready; })[0] || data.items[0];
+    var pick = ui.field({
+      label: 'Mensaje', name: 'service', type: 'select', value: first.name,
+      options: data.items.map(function (m) { return { value: m.name, label: m.title + (m.ready ? '' : ' (en revisión de Meta)') }; }),
+    });
+    var detail = ui.field({ label: 'Qué falta', name: 'detail', maxlength: data.detailMax, placeholder: 'copia de la cédula' });
+    var preview = h('p', { class: 'service-preview' });
+    var current = function () { return data.items.filter(function (m) { return m.name === pick.input.value; })[0]; };
+    function paint() {
+      var m = current();
+      detail.hidden = !m.needsDetail;
+      preview.textContent = m.text.replace('…', detail.input.value.trim() || '…') + (m.buttons.length ? '\n\n[ ' + m.buttons.join(' ]  [ ') + ' ]' : '');
+    }
+    pick.input.addEventListener('change', paint);
+    detail.input.addEventListener('input', paint);
+    paint();
+    ui.modal({
+      title: 'Enviar mensaje de servicio',
+      icon: 'send',
+      content: h('div', { class: 'stack' }, pick, detail, preview),
+      actions: [
+        { label: 'Cancelar', variant: 'secondary', value: null },
+        {
+          label: 'Enviar', variant: 'primary', submit: true, onClick: async function () {
+            var m = current();
+            pick.setError(null);
+            detail.setError(null);
+            if (!m.ready) { pick.setError('Meta aún no aprueba este mensaje.'); return false; }
+            var body = { name: m.name };
+            if (m.needsDetail) {
+              body.detail = detail.input.value.trim();
+              if (!body.detail) { detail.setError('Escribe qué falta.'); return false; }
+            }
+            try {
+              await api.post(url, body);
+            } catch (err) {
+              if (err.status === 400 || err.status === 409 || err.status === 502) { pick.setError(err.message); return false; }
+              throw err;
+            }
+            ui.toast('Mensaje enviado.', 'ok');
+            if (st && st.thread === t) loadThread({});
+            return true;
+          },
+        },
+      ],
+    });
   }
 
   function mergeMessages(items) {

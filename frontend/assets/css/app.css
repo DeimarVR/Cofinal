@@ -404,6 +404,9 @@ body.app { background: var(--bg); }
 .profile-head__name { font-size: var(--fs-lg); font-weight: 800; }
 
 /* Entrenamiento del bot (Configuración) */
+.zones .ent-item__text { flex: 1; min-width: 0; }
+.zones .toggle { width: 100%; max-width: none; }
+.zone-only select { width: auto; flex: 0 1 260px; }
 .ent-scroll { max-height: 420px; overflow-y: auto; }
 .ent-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .ent-item { display: flex; gap: var(--s3); align-items: flex-start; justify-content: space-between; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
