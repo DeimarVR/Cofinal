@@ -756,7 +756,6 @@
     function ambassadorCard() {
       var list = data.ambassadorLeads || [];
       if (!list.length) return null;
-      var TONE = { atendido: 'ok', solicitud: 'ok', no_contesta: 'warn', no_interesa: 'muted' };
       var FTONE = { pendiente: 'muted', preguntado: 'info', respondido: 'ok', sin_respuesta: 'danger' };
       return h('section', { class: 'card', aria: { label: 'Embajador' } },
         h('div', { class: 'card__head card__head--stack' },
@@ -768,7 +767,7 @@
           var ups = (l.updates || []).slice().reverse();
           return h('div', { class: 'emb-up' },
             h('p', { class: 'emb-up__head' },
-              l.outcome ? ui.badge(l.outcomeLabel, TONE[l.outcome] || 'muted') : ui.badge(l.followupLabel, FTONE[l.followupStatus] || 'muted'),
+              l.outcome ? ui.badge(l.outcomeLabel, l.outcomeTone || 'muted') : ui.badge(l.followupLabel, FTONE[l.followupStatus] || 'muted'),
               h('span', { class: 'text-strong', text: who }),
               l.ambassador ? h('span', { class: 'text-soft text-sm', text: l.ambassador.phone }) : null),
             h('p', { class: 'text-soft text-sm meta-list' },

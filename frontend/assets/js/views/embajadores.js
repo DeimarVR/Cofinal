@@ -9,9 +9,8 @@
 
   var h = ui.h;
   var STATUS_TONE = { pendiente: 'info', avisada: 'ok', sin_embajador: 'warn', fallo_aviso: 'danger' };
-  var OUTCOME_TONE = { atendido: 'ok', solicitud: 'ok', no_contesta: 'warn', no_interesa: 'muted' };
   var FOLLOWUP_TONE = { pendiente: 'muted', preguntado: 'info', respondido: 'ok', sin_respuesta: 'danger' };
-  var TEMPLATE_WHAT = { aviso_cliente_embajador: 'el aviso del cliente nuevo', seguimiento_embajador: 'la pregunta de cómo le fue' };
+  var TEMPLATE_WHAT = { solicitud_asignada: 'el aviso del cliente nuevo', resultado_solicitud: 'la pregunta de cómo le fue' };
 
   function plural(n, one, many) {
     return ui.formatNumber(n) + ' ' + (Number(n) === 1 ? one : many);
@@ -26,11 +25,11 @@
     });
     return h('div', { class: 'note note--warn', role: 'note' }, ui.icon('clock'),
       h('p', null, h('strong', { text: 'Meta aún no aprueba ' + (waiting.length === 1 ? 'una plantilla' : 'las plantillas') + ' de los embajadores: ' }),
-        parts.join(' y ') + '. Mientras tanto el bot igual pasa los clientes; el WhatsApp al embajador sale solo apenas Meta la apruebe.'));
+        parts.join(' y ') + '. Mientras tanto el bot igual pasa los clientes y usa la plantilla anterior si ya estaba aprobada.'));
   }
 
   function outcomeView(l) {
-    if (l.outcome) return ui.badge(l.outcomeLabel, OUTCOME_TONE[l.outcome] || 'muted');
+    if (l.outcome) return ui.badge(l.outcomeLabel, l.outcomeTone || 'muted');
     return ui.badge(l.followupLabel, FOLLOWUP_TONE[l.followupStatus] || 'muted');
   }
 
@@ -38,7 +37,7 @@
     var items = (l.updates || []).slice().reverse().map(function (u) {
       return h('li', { class: 'emb-up' },
         h('p', { class: 'emb-up__head' },
-          u.outcomeLabel ? ui.badge(u.outcomeLabel, OUTCOME_TONE[u.outcome] || 'muted') : null,
+          u.outcomeLabel ? ui.badge(u.outcomeLabel, u.outcomeTone || 'muted') : null,
           h('span', { class: 'text-soft text-sm', title: ui.formatDateTime(u.createdAt), text: ui.relativeTime(u.createdAt) })),
         u.comment ? h('p', { class: 'emb-up__text', text: u.comment }) : null);
     });
@@ -53,17 +52,19 @@
   }
 
   /* ---- Clientes pasados a embajadores ------------------------------------- */
-  function leadsPanel(ctx, pane) {
+  function leadsPanel(ctx, pane, ambassadorId) {
     var canManage = ctx.can('ambassadors.manage');
     var cursor = null;
     var rows = [];
     var noteHost = h('div');
+    var filterHost = h('div');
     var summary = h('p', { class: 'text-soft text-sm' });
     var tableHost = h('div');
     var moreBtn = ui.button('Ver más', { variant: 'secondary', icon: 'chevronDown' });
     moreBtn.hidden = true;
 
     pane.appendChild(noteHost);
+    pane.appendChild(filterHost);
     pane.appendChild(summary);
     pane.appendChild(h('section', { class: 'card card--flush', aria: { label: 'Clientes pasados a embajadores' } }, tableHost));
     pane.appendChild(h('div', { class: 'cluster cluster--center' }, moreBtn));
@@ -133,8 +134,8 @@
       ],
       empty: ui.empty({
         icon: 'inbox',
-        title: 'Aún no hay clientes pasados',
-        message: 'Cuando el bot tenga los datos de alguien, se lo pasa al embajador de su agencia y aparece aquí.',
+        title: ambassadorId ? 'Este embajador aún no tiene clientes' : 'Aún no hay clientes pasados',
+        message: ambassadorId ? 'Cuando el bot le pase uno, aparece aquí.' : 'Cuando el bot tenga los datos de alguien, se lo pasa al embajador de su agencia y aparece aquí.',
       }),
     });
 
@@ -145,10 +146,17 @@
         tableHost.appendChild(h('div', { class: 'card' }, ui.skeleton({ kind: 'text', lines: 4 })));
       }
       try {
-        var data = await api.get('/api/ambassadors/leads', { query: { cursor: cursor }, signal: ctx.signal });
+        var data = await api.get('/api/ambassadors/leads', { query: { cursor: cursor, ambassador: ambassadorId }, signal: ctx.signal });
         if (!ctx.isActive()) return;
         rows = rows.concat(data.items || []);
         cursor = data.nextCursor;
+        ui.clear(filterHost);
+        if (data.ambassador) {
+          filterHost.appendChild(h('div', { class: 'emb-filter' },
+            h('h2', { class: 'emb-filter__title', text: 'Clientes de ' + data.ambassador.fullName }),
+            h('span', { class: 'text-soft', text: 'Agencia ' + data.ambassador.agency }),
+            ui.button('Ver todos los clientes', { variant: 'secondary', size: 'sm', icon: 'users', href: '#/embajadores' })));
+        }
         var c = data.last30 || {};
         var total = Object.keys(c).reduce(function (acc, k) { return acc + c[k]; }, 0);
         summary.textContent = total
@@ -194,6 +202,13 @@
         h('span', { text: a.agency }),
         h('span', { class: 'cell-sub', text: a.knownAgency ? a.department : 'No está en la lista de agencias de Cofinal' }));
     }
+    function clientsCell(a) {
+      var n = a.leadsTotal || 0;
+      if (!n) return h('span', { class: 'text-soft', text: 'Ninguno aún' });
+      return h('span', null,
+        h('a', { class: 'emb-count', href: '#/embajadores?embajador=' + a.id, aria: { label: 'Ver ' + plural(n, 'cliente', 'clientes') + ' de ' + a.fullName }, text: plural(n, 'cliente', 'clientes') }),
+        h('span', { class: 'cell-sub', text: ui.formatNumber(a.leads30 || 0) + ' en los últimos 30 días' }));
+    }
     function statusCell(a) {
       if (!canManage) return a.isActive ? ui.badge('Recibe', 'ok') : ui.badge('Pausado', 'muted');
       var t = ui.toggle({ label: a.isActive ? 'Recibe' : 'Pausado', checked: a.isActive });
@@ -217,7 +232,7 @@
     var columns = [
       { key: 'fullName', label: 'Embajador', primary: true, render: personCell },
       { key: 'agency', label: 'Agencia', render: agencyCell },
-      { key: 'leads30', label: 'Clientes (30 días)', align: 'end', render: function (a) { return ui.formatNumber(a.leads30 || 0); } },
+      { key: 'leadsTotal', label: 'Clientes', render: clientsCell },
       { key: 'isActive', label: 'Estado', render: statusCell },
     ];
     if (canManage) {
@@ -427,7 +442,7 @@
     panel.appendChild(ambPane);
     var loaded = {};
 
-    var leadsCtl = leadsPanel(ctx, leadsPane);
+    var leadsCtl = leadsPanel(ctx, leadsPane, /^\d{1,15}$/.test(params.query.embajador || '') ? params.query.embajador : undefined);
     var ambCtl = ambassadorsPanel(ctx, ambPane, leadsCtl.setTemplates);
 
     var canManage = ctx.can('ambassadors.manage');
@@ -461,7 +476,7 @@
       if (active === 'clientes') { leadsCtl.load(); ambCtl.load(); } else ambCtl.load();
     });
 
-    container.appendChild(h('p', { class: 'view__intro', text: 'Cuando el bot tiene los datos de un cliente, se lo pasa por turnos al embajador digital de la agencia de su municipio (o de la más cercana) por WhatsApp. Al otro día le pregunta cómo le fue, y lo que responda queda aquí y en la ficha del cliente.' }));
+    container.appendChild(h('p', { class: 'view__intro', text: 'Cuando el bot tiene los datos de un cliente, se lo pasa por turnos al embajador digital de la agencia de su municipio (o de la más cercana) por WhatsApp. A la media hora, con la agencia abierta, le pregunta cómo le fue, y lo que responda queda aquí y en la ficha del cliente.' }));
     container.appendChild(tabsEl);
     container.appendChild(panel);
     // El estado de la plantilla viene con la lista de embajadores.

@@ -1,8 +1,7 @@
 /*
  * Cofinal · entrenamiento.js
  * Lo que el bot sabe responder, dentro de Configuración: agencias con su
- * horario, días especiales, preguntas frecuentes y el formulario que se le
- * manda al embajador. Cada cambio se guarda al aceptar su ventana.
+ * horario, días especiales y preguntas frecuentes. Cada cambio se guarda al aceptar su ventana.
  */
 (function () {
   'use strict';
@@ -213,10 +212,6 @@
     var v = o.values;
     if (!Array.isArray(v.agency_info)) return [];
     var base = { canEdit: o.canEdit, sectionCard: o.sectionCard };
-    var form = ui.field({
-      label: 'Enlace del formulario', name: 'followup_form', type: 'url', inputmode: 'url', maxlength: 500, placeholder: 'https://',
-      value: v.followup_form_url || '', disabled: !o.canEdit, hint: 'Vacío: no se manda nada.',
-    });
     return [
       listCard(Object.assign({
         key: 'agency_info', items: v.agency_info, title: 'Agencias y horarios', scroll: true,
@@ -239,18 +234,6 @@
         lines: function (f) { return [f.answer, 'Palabras clave: ' + f.keywords.join(', ')]; },
         empty: 'Aún no hay preguntas.', addText: 'Agregar pregunta', edit: editFaq,
       }, base)),
-      o.sectionCard({
-        title: 'Seguimiento al embajador',
-        sub: 'Al otro día se le pregunta cómo le fue. Si no le contestaron, se le pregunta otra vez al día siguiente; si ya lo atendió, a los tres días. Cuando cuenta el resultado, recibe este formulario.',
-        canEdit: o.canEdit,
-        body: [form],
-        collect: function () {
-          form.setError(null);
-          var url = form.input.value.trim();
-          if (url && !/^https:\/\/[^\s]+\.[^\s]+/.test(url)) { form.setError('Debe empezar por https:// o quedar vacío.'); form.input.focus(); return null; }
-          return { followup_form_url: url };
-        },
-      }),
     ];
   }
 
