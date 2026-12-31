@@ -447,7 +447,7 @@
       }));
     st.els.phoneTitle = h('span');
     var phone = cofinalWa.phoneFrame({
-      title: 'Cofinal',
+      title: 'COFINAL',
       subtitle: 'Así lo ve el cliente en WhatsApp',
       body: st.els.screen,
       footer: h('div', null, st.els.suggest, compose),

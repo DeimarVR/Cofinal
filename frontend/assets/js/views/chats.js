@@ -394,7 +394,7 @@
         h('time', { class: 'chat-row__time', datetime: c.lastMessageAt || '', text: listTime(c.lastMessageAt) })),
       h('span', { class: 'chat-row__mid' },
         h('span', { class: 'chat-row__preview' },
-          c.lastDirection === 'out' ? h('span', { class: 'chat-row__who', text: 'Cofinal: ' }) : null,
+          c.lastDirection === 'out' ? h('span', { class: 'chat-row__who', text: 'COFINAL: ' }) : null,
           preview || h('span', { class: 'text-soft', text: 'Sin mensajes' })),
         unread ? h('span', { class: 'count', aria: { hidden: 'true' }, text: unread > 99 ? '99+' : String(unread) }) : null,
         unread ? h('span', { class: 'sr-only', text: plural(unread, 'mensaje sin leer', 'mensajes sin leer') }) : null),

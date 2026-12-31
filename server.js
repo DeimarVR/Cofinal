@@ -65,5 +65,5 @@ http.createServer((req, res) => {
   }
   return send(res, 404, path.join(ROOT, 'pages', '404.html'));
 }).listen(PORT, () => {
-  console.log(`Panel de Cofinal en http://localhost:${PORT} (API: ${API_URL})`);
+  console.log(`Panel de COFINAL en http://localhost:${PORT} (API: ${API_URL})`);
 });

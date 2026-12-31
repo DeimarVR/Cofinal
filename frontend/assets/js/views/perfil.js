@@ -161,7 +161,7 @@
     var pwd = h('section', { class: 'card', aria: { labelledby: 'perfil-clave' } },
       h('div', { class: 'card__head' }, h('div', null,
         h('h2', { class: 'card__title', id: 'perfil-clave', text: 'Cambiar contraseña' }),
-        h('p', { class: 'card__sub', text: 'Úsala solo en Cofinal y no la compartas con nadie.' }))),
+        h('p', { class: 'card__sub', text: 'Úsala solo en COFINAL y no la compartas con nadie.' }))),
       passwordForm({ forced: false }));
 
     container.appendChild(h('div', { class: 'profile' }, head, pwd, h('div', { class: 'stack' }, sessionCard, looks)));
