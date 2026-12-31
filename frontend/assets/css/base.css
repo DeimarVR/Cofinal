@@ -1,7 +1,7 @@
 /* ==========================================================================
    Cofinal · base.css
    Tokens, reset y tipografía. Lo usan login.html, app.html y 404.html.
-   Contrato completo en docs/FRONTEND.md. No pongas colores sueltos en otras
+   No pongas colores sueltos en otras
    hojas: usa siempre var(--token).
    ========================================================================== */
 

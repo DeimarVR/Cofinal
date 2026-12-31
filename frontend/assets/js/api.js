@@ -18,7 +18,6 @@
  *  - 429 → ApiError con el mensaje del servidor y retryAfter (segundos).
  *  - Cualquier error → lanza ApiError { status, code, message, data, retryAfter }.
  *    err.handled === true si ya se redirigió o se mostró algo: no muestres otro aviso.
- * Documentación completa en docs/FRONTEND.md.
  */
 (function () {
   'use strict';
@@ -236,7 +235,7 @@
      * Retiene todas las peticiones durante ms milisegundos. Se usa tras cambiar la
      * contraseña: el servidor guarda el usuario en memoria 15 s y, si llega una
      * petición antes, ve la versión vieja de la sesión y la cierra. Se puede quitar
-     * cuando auth.service.changePassword llame a invalidateUser (ver FRONTEND.md).
+     * cuando auth.service.changePassword llame a invalidateUser.
      */
     holdRequests: function (ms) { state.holdUntil = Math.max(state.holdUntil, Date.now() + (Number(ms) || 0)); },
     setCsrf: function (token) { state.csrf = typeof token === 'string' ? token : null; },

@@ -3,7 +3,7 @@
  * Estructura del panel: sesión, menú según permisos, enrutador por hash,
  * cinta de modo simulado y cierre por inactividad. Expone window.cofinal.
  *
- * Una vista se registra así (ver docs/FRONTEND.md):
+ * Una vista se registra así:
  *
  *   cofinal.register('contactos', {
  *     title: 'Contactos',
